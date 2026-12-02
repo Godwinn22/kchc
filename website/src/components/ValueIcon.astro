@@ -1,0 +1,16 @@
+---
+interface Props {
+	name: 'honesty' | 'accountability' | 'non-discrimination' | 'teamwork' | 'equity' | 'empathy';
+}
+
+const { name } = Astro.props;
+---
+
+<svg class="value-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+	{ name === 'honesty' && <><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11l15-6Z" /><path d="m17 24 5 5 10-11" /></> }
+	{ name === 'accountability' && <><circle cx="24" cy="24" r="18" /><path d="m15 24 6 6 12-13M24 10v3M24 35v3" /></> }
+	{ name === 'non-discrimination' && <><circle cx="16" cy="17" r="5" /><circle cx="32" cy="17" r="5" /><path d="M6 38c1-7 5-11 10-11s9 4 10 11M22 38c1-7 5-11 10-11s9 4 10 11M21 20h6m-6 5h6" /></> }
+	{ name === 'teamwork' && <><circle cx="24" cy="15" r="6" /><path d="M10 40c1-9 6-14 14-14s13 5 14 14M7 24c-3 2-5 5-5 10m39-10c3 2 5 5 5 10" /></> }
+	{ name === 'equity' && <><path d="M24 8v31M14 40h20M11 14h26M24 8l-3 6m3-6 3 6M12 14 5 28h14l-7-14Zm24 0-7 14h14l-7-14Z" /><path d="M5 28c1 5 4 7 7 7s6-2 7-7m10 0c1 5 4 7 7 7s6-2 7-7" /></> }
+	{ name === 'empathy' && <><path d="M24 40S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22Z" /><path d="M14 24h6l3-5 4 10 3-5h5" /></> }
+</svg>

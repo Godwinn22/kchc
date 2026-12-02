@@ -1,0 +1,12 @@
+<svg class="heartbeat-motif" viewBox="0 0 520 140" fill="none" aria-hidden="true">
+	<path class="heartbeat-motif__line" d="M4 76h112l22-1 20-23 22 47 26-82 28 91 22-32h76l22-1 18-18 19 36 23-62 22 67 18-21h91" />
+	<path class="heartbeat-motif__plus" d="M400 27v28m-14-14h28" />
+</svg>
+
+<style>
+	.heartbeat-motif { display: block; width: 100%; height: auto; overflow: visible; }
+	.heartbeat-motif__line { stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; stroke-dasharray: 720; stroke-dashoffset: 720; animation: heartbeat-draw 1.8s 300ms ease-out forwards; }
+	.heartbeat-motif__plus { stroke: currentColor; stroke-linecap: round; stroke-width: 3; opacity: 0.7; }
+	@keyframes heartbeat-draw { to { stroke-dashoffset: 0; } }
+	@media (prefers-reduced-motion: reduce) { .heartbeat-motif__line { animation: none; stroke-dashoffset: 0; } }
+</style>
