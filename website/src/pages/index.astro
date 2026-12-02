@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import SeoHead from '../components/SeoHead.astro';
 import HeartbeatMotif from '../components/HeartbeatMotif.astro';
 import TypingHeadline from '../components/TypingHeadline';
 import UpcomingEvents from '../components/UpcomingEvents';
@@ -43,12 +44,8 @@ const organizationJsonLd = {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content="KCHC is a women-led, community-based organisation in Imo State, Nigeria, advancing health, human rights, dignity and inclusion for marginalized women." />
 		<meta name="theme-color" content="#071E0A" />
-		<meta property="og:type" content="website" />
-		<meta property="og:title" content="KCHC | Life Comes First" />
-		<meta property="og:description" content="Igniting change by uplifting marginalized voices through awareness and actions." />
-		<meta property="og:url" content="https://kchcnigeria.org/" />
+		<SeoHead title="KCHC | Life Comes First" description="KCHC is a women-led, community-based organisation in Imo State, Nigeria, advancing health, human rights, dignity and inclusion for marginalized women." path="/" />
 		<title>Kentrick Centre for Health Care Foundation | Life Comes First</title>
 		<script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
 	</head>

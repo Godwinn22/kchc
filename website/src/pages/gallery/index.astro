@@ -1,15 +1,17 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import SeoHead from '../../components/SeoHead.astro';
 import { getRecentAlbums } from '../../lib/content';
 import '../../styles/global.css';
 
 const albums = getRecentAlbums(24);
+const hasPublishedAlbums = albums.some((album) => !album.preview_only);
 ---
 
 <!doctype html>
 <html lang="en">
-	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content="KCHC gallery albums and approved community imagery." /><meta name="theme-color" content="#071E0A" /><title>Gallery | Kentrick Centre for Health Care Foundation</title></head>
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="theme-color" content="#071E0A" /><SeoHead title="Gallery | Kentrick Centre for Health Care Foundation" description="KCHC gallery albums and approved community imagery." path="/gallery/" noindex={!hasPublishedAlbums} /><title>Gallery | Kentrick Centre for Health Care Foundation</title></head>
 	<body>
 		<SiteHeader />
 		<main id="main-content" class="page-shell">

@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import SeoHead from '../../components/SeoHead.astro';
 import GalleryLightbox from '../../components/GalleryLightbox';
 import { albums } from '../../data/albums';
 import { getPhotosForAlbum } from '../../lib/content';
@@ -17,7 +18,7 @@ const photos = getPhotosForAlbum(album.id);
 
 <!doctype html>
 <html lang="en">
-	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content={`Gallery album: ${album.title}.`} /><meta name="theme-color" content="#071E0A" /><title>{album.title} | KCHC Gallery</title></head>
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="theme-color" content="#071E0A" /><SeoHead title={`${album.title} | KCHC Gallery`} description={`Gallery album: ${album.title}.`} path={`/gallery/${album.slug}/`} type="article" noindex={album.preview_only ?? false} /><title>{album.title} | KCHC Gallery</title></head>
 	<body>
 		<SiteHeader />
 		<main id="main-content" class="page-shell">

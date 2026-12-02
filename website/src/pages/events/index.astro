@@ -1,11 +1,13 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import SeoHead from '../../components/SeoHead.astro';
 import { getPastEvents, getUpcomingEvents } from '../../lib/content';
 import '../../styles/global.css';
 
 const upcomingEvents = getUpcomingEvents();
 const pastEvents = getPastEvents();
+const hasPublishedEvents = [...upcomingEvents, ...pastEvents].some((event) => !event.preview_only);
 const formatDate = (dateTime: string) => new Intl.DateTimeFormat('en-NG', {
 	weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos',
 }).format(new Date(dateTime));
@@ -15,8 +17,7 @@ const formatDate = (dateTime: string) => new Intl.DateTimeFormat('en-NG', {
 <html lang="en">
 	<head>
 		<meta charset="utf-8" /><meta name="viewport" content="width=device-width" />
-		<meta name="description" content="Upcoming and past KCHC events in Imo State, Nigeria." />
-		<meta name="theme-color" content="#071E0A" /><title>Events | Kentrick Centre for Health Care Foundation</title>
+		<meta name="theme-color" content="#071E0A" /><SeoHead title="Events | Kentrick Centre for Health Care Foundation" description="Upcoming and past KCHC events in Imo State, Nigeria." path="/events/" noindex={!hasPublishedEvents} /><title>Events | Kentrick Centre for Health Care Foundation</title>
 	</head>
 	<body>
 		<SiteHeader />

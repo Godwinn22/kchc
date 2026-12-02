@@ -1,5 +1,6 @@
 ---
 import SiteFooter from '../components/SiteFooter.astro';
+import SeoHead from '../components/SeoHead.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import HeartbeatMotif from '../components/HeartbeatMotif.astro';
 import ValueIcon from '../components/ValueIcon.astro';
@@ -17,7 +18,7 @@ const values = [
 
 <!doctype html>
 <html lang="en">
-	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content="Learn about KCHC, a marginalized-women-led community-based organisation in Imo State, Southeast Nigeria." /><meta name="theme-color" content="#071E0A" /><title>About KCHC | Kentrick Centre for Health Care Foundation</title></head>
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="theme-color" content="#071E0A" /><SeoHead title="About KCHC | Kentrick Centre for Health Care Foundation" description="Learn about KCHC, a marginalized-women-led community-based organisation in Imo State, Southeast Nigeria." path="/about/" /><title>About KCHC | Kentrick Centre for Health Care Foundation</title></head>
 	<body>
 		<SiteHeader />
 		<main id="main-content" class="page-shell">

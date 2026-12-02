@@ -1,6 +1,7 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import SeoHead from '../../components/SeoHead.astro';
 import EventCountdown from '../../components/EventCountdown';
 import { events } from '../../data/events';
 import { getAlbumForEvent, getEventBySlug } from '../../lib/content';
@@ -23,7 +24,7 @@ const eventJsonLd = event.start_datetime ? { '@context': 'https://schema.org', '
 <html lang="en">
 	<head>
 		<meta charset="utf-8" /><meta name="viewport" content="width=device-width" />
-		<meta name="description" content={event.description ?? `Details for ${event.title}.`} /><meta name="theme-color" content="#071E0A" />
+		<meta name="theme-color" content="#071E0A" /><SeoHead title={`${event.title} | KCHC Events`} description={event.description ?? `Details for ${event.title}.`} path={`/events/${event.slug}/`} type="article" noindex={event.preview_only ?? false} />
 		<title>{event.title} | KCHC Events</title>
 		{eventJsonLd && <script type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />}
 	</head>

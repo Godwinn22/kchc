@@ -45,6 +45,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .desktop-nav { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2rem); }
 .desktop-nav a, .mobile-nav__panel a { font-size: .95rem; font-weight: 650; text-decoration: none; transition: color .2s ease, background .2s ease, transform .2s ease; }
 .desktop-nav a:hover { color: var(--marigold); }
+.desktop-nav a[aria-current="page"] { color: var(--marigold); }
 .desktop-nav .nav-contact { padding: .75rem 1.15rem; border: 1px solid rgb(255 255 255 / 55%); border-radius: 999px; }
 .desktop-nav .nav-contact:hover { background: var(--marigold); color: var(--forest); border-color: var(--marigold); }
 .site-header.is-scrolled { height: auto; background: rgb(7 30 10 / 94%); backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgb(255 255 255 / 10%); }
@@ -135,6 +136,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .footer-links, .footer-contact { display: grid; align-content: start; gap: .7rem; }.footer-links a, .footer-contact a, .footer-contact address { width: fit-content; color: #d2ddd3; font-style: normal; line-height: 1.6; text-decoration: none; transition: color .2s ease; }
 .footer-links a:hover, .footer-contact a:hover { color: var(--marigold); }.footer-contact address { max-width: 24rem; }
 .site-footer__bottom { width: min(100%, 82rem); margin: 3rem auto 0; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 14%); color: #98a89a; font-size: .85rem; }
+.not-found { min-height: 65svh; padding: 10rem 1.25rem 5rem; display: grid; place-items: center; background: var(--forest); color: white; text-align: center; }.not-found > div { max-width: 44rem; }.not-found .eyebrow { justify-content: center; }.not-found h1 { margin: 0; font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 510; line-height: 1.04; letter-spacing: -.05em; }.not-found p:not(.eyebrow) { margin: 1.2rem auto 2rem; color: #dce8dd; font-size: 1.1rem; line-height: 1.7; }
 .page-hero, .event-detail-hero { position: relative; padding: 10.5rem 1.25rem 5rem; overflow: hidden; background: var(--forest); color: white; }
 .page-hero::after { position: absolute; top: -18rem; right: -12rem; width: 44rem; aspect-ratio: 1; border: 1px solid rgb(255 255 255 / 16%); border-radius: 50%; box-shadow: 0 0 0 3rem rgb(47 143 70 / 9%), 0 0 0 6rem rgb(47 143 70 / 5%); content: ""; }
 .event-detail-hero::after { position: absolute; top: -15rem; right: -8rem; width: 38rem; aspect-ratio: 1; border: 1px solid rgb(255 255 255 / 14%); border-radius: 50%; box-shadow: 0 0 0 3rem rgb(47 143 70 / 10%), 0 0 0 6rem rgb(47 143 70 / 6%); content: ""; }

@@ -1,0 +1,12 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="theme-color" content="#071E0A" /><SeoHead title="Page not found | KCHC" description="The requested KCHC page could not be found." path="/404/" noindex /><title>Page not found | KCHC</title></head>
+	<body><SiteHeader /><main id="main-content" class="not-found"><div><p class="eyebrow">404</p><h1 class="display">This page has moved or does not exist.</h1><p>Return to KCHC’s homepage to continue exploring the site.</p><a class="button button--accent" href="/">Go home <span aria-hidden="true">↗</span></a></div></main><SiteFooter /></body>
+</html>

@@ -1,3 +1,8 @@
+---
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
 <header class="site-header" data-site-header>
 	<a class="skip-link" href="#main-content">Skip to content</a>
 	<div class="site-header__inner">
@@ -5,13 +10,13 @@
 			<img src="/brand/kchc_logo_transparent.png" alt="Kentrick Centre for Health Care Foundation — Life Comes First" width="551" height="453" />
 		</a>
 		<nav class="desktop-nav" aria-label="Main navigation">
-			<a href="/">Home</a><a href="/about/">About</a><a href="/events/">Events</a><a href="/gallery/">Gallery</a>
+			<a href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a><a href="/about/" aria-current={isActive('/about/') ? 'page' : undefined}>About</a><a href="/events/" aria-current={isActive('/events/') ? 'page' : undefined}>Events</a><a href="/gallery/" aria-current={isActive('/gallery/') ? 'page' : undefined}>Gallery</a>
 			<a class="nav-contact" href="/#contact">Contact</a>
 		</nav>
 		<details class="mobile-nav">
 			<summary aria-label="Open navigation menu"><span></span><span></span></summary>
 			<nav class="mobile-nav__panel" aria-label="Mobile navigation">
-				<a href="/">Home</a><a href="/about/">About</a><a href="/events/">Events</a><a href="/gallery/">Gallery</a><a href="/#contact">Contact</a>
+				<a href="/" aria-current={isActive('/') ? 'page' : undefined}>Home</a><a href="/about/" aria-current={isActive('/about/') ? 'page' : undefined}>About</a><a href="/events/" aria-current={isActive('/events/') ? 'page' : undefined}>Events</a><a href="/gallery/" aria-current={isActive('/gallery/') ? 'page' : undefined}>Gallery</a><a href="/#contact">Contact</a>
 				<p>...Life Comes First</p>
 			</nav>
 		</details>
@@ -25,4 +30,11 @@
 		updateHeader();
 		window.addEventListener('scroll', updateHeader, { passive: true });
 	}
+	const mobileNav = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+	mobileNav?.addEventListener('toggle', () => {
+		document.body.style.overflow = mobileNav.open ? 'hidden' : '';
+	});
+	window.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && mobileNav?.open) mobileNav.open = false;
+	});
 </script>
