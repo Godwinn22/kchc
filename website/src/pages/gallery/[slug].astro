@@ -1,0 +1,27 @@
+---
+import SiteHeader from '../../components/SiteHeader.astro';
+import GalleryLightbox from '../../components/GalleryLightbox';
+import { albums } from '../../data/albums';
+import { getPhotosForAlbum } from '../../lib/content';
+import '../../styles/global.css';
+
+export function getStaticPaths() {
+	return albums.map((album) => ({ params: { slug: album.slug } }));
+}
+
+const album = albums.find((entry) => entry.slug === Astro.params.slug);
+if (!album) return Astro.redirect('/gallery/');
+const photos = getPhotosForAlbum(album.id);
+---
+
+<!doctype html>
+<html lang="en">
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content={`Gallery album: ${album.title}.`} /><meta name="theme-color" content="#071E0A" /><title>{album.title} | KCHC Gallery</title></head>
+	<body>
+		<SiteHeader />
+		<main id="main-content" class="page-shell">
+			<section class="album-hero" aria-labelledby="album-title"><div class="album-hero__inner"><a class="back-link" href="/gallery/">← All albums</a><span class="sample-label">Sample layout</span><h1 id="album-title" class="display">{album.title}</h1><p>Placeholder artwork for layout review. It does not depict KCHC activities or community members.</p></div></section>
+			<section class="section album-page"><div class="section__inner"><p class="section-kicker">Album images</p><h2 class="display">View the collection</h2>{photos.length > 0 ? <GalleryLightbox client:visible photos={photos} /> : <p class="section-empty">Images will be added to this album.</p>}</div></section>
+		</main>
+	</body>
+</html>

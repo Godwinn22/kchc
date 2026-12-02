@@ -22,4 +22,14 @@ export const events: EventRecord[] = [
 		cover_image: '/images/sample-event.svg',
 		preview_only: true,
 	},
+	{
+		id: 'sample-event-03',
+		slug: 'community-listening-session-sample',
+		title: 'Community listening session · sample event',
+		description: 'Preview content for layout review. This is not a confirmed KCHC event.',
+		start_datetime: '2026-09-12T11:00:00+01:00',
+		location: 'Sample location · Imo State',
+		cover_image: '/images/sample-event.svg',
+		preview_only: true,
+	},
 ];
