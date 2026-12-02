@@ -1,143 +1,32 @@
 ---
+import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import HeartbeatMotif from '../components/HeartbeatMotif.astro';
+import ValueIcon from '../components/ValueIcon.astro';
 import '../styles/global.css';
 
-const coreValues = [
-	'Honesty',
-	'Accountability',
-	'Non-discrimination',
-	'Teamwork',
-	'Equity',
-	'Empathy',
-];
+const values = [
+	{ name: 'honesty', label: 'Honesty', description: 'We communicate with openness, care and integrity.' },
+	{ name: 'accountability', label: 'Accountability', description: 'We take responsibility for our decisions and commitments.' },
+	{ name: 'non-discrimination', label: 'Non-discrimination', description: 'We uphold every person’s dignity, safety and right to belong.' },
+	{ name: 'teamwork', label: 'Teamwork', description: 'We build stronger change through collaboration and shared learning.' },
+	{ name: 'equity', label: 'Equity', description: 'We work toward fair access, opportunity and meaningful participation.' },
+	{ name: 'empathy', label: 'Empathy', description: 'We listen with compassion to the lived experiences of communities.' },
+] as const;
 ---
 
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<meta
-			name="description"
-			content="Learn about KCHC, a marginalized-women-led community organisation in Imo State, Southeast Nigeria, and its mission, vision and values."
-		/>
-		<title>About Us | Kentrick Centre for Health Care Foundation</title>
-	</head>
+	<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content="Learn about KCHC, a marginalized-women-led community-based organisation in Imo State, Southeast Nigeria." /><meta name="theme-color" content="#071E0A" /><title>About KCHC | Kentrick Centre for Health Care Foundation</title></head>
 	<body>
 		<SiteHeader />
-		<main class="about-page">
-			<section class="about-intro" aria-labelledby="about-title">
-				<div class="about-intro__inner">
-					<p class="about-kicker">About KCHC</p>
-					<h1 id="about-title">A community-led commitment to dignity and inclusion.</h1>
-					<p class="about-intro__summary">
-						Kentrick Centre for Health Care Foundation (KCHC) is a marginalized-women-led,
-						community-based organisation operating in Imo State, Southeast Nigeria.
-					</p>
-					<p class="about-intro__detail">
-						KCHC is committed to advancing the health, human rights, dignity, safety,
-						inclusion and empowerment of marginalized women, and to promoting feminist
-						movements.
-					</p>
-				</div>
-			</section>
-
-			<section class="about-purpose" aria-label="KCHC mission and vision">
-				<article class="purpose-card">
-					<p class="about-kicker">Our mission</p>
-					<p class="purpose-card__statement">
-						Igniting change by uplifting marginalized voices through awareness and actions.
-						Forging a world of equal opportunities and shared prosperity.
-					</p>
-				</article>
-				<article class="purpose-card purpose-card--vision">
-					<p class="about-kicker">Our vision</p>
-					<p class="purpose-card__statement">
-						Uplifting marginalized communities through advocacy and awareness to foster
-						equitable, thriving societies for everyone.
-					</p>
-				</article>
-			</section>
-
-			<section class="values-section" aria-labelledby="values-title">
-				<div class="values-section__inner">
-					<div class="values-section__heading">
-						<p class="about-kicker">What guides us</p>
-						<h2 id="values-title">Our values</h2>
-					</div>
-					<ul class="values-grid">
-						{coreValues.map((value) => <li>{value}</li>)}
-					</ul>
-				</div>
-			</section>
+		<main id="main-content" class="page-shell">
+			<section class="about-hero" aria-labelledby="about-title"><div class="about-hero__inner"><div><p class="eyebrow">About KCHC</p><h1 id="about-title" class="display">Dignity, inclusion and <em>collective action.</em></h1><p>Kentrick Centre for Health Care Foundation is a marginalized-women-led, community-based organisation operating in Imo State, Southeast Nigeria.</p></div><div class="about-hero__art" aria-hidden="true"><HeartbeatMotif /></div></div></section>
+			<section class="section about-story" aria-labelledby="story-title"><div class="section__inner about-story__grid"><div><p class="section-kicker">Our purpose</p><h2 id="story-title" class="display">Health and human rights belong together.</h2></div><div class="about-story__copy"><p>KCHC is committed to advancing the health, human rights, dignity, safety, inclusion and empowerment of marginalized women, and to promoting feminist movements.</p><p>KCHC works to address systemic barriers that prevent gender and sexual minority women from accessing equitable healthcare services, particularly HIV prevention, testing, treatment, care and support.</p><p>Through community-led interventions, advocacy, peer support, capacity building, strategic partnerships and awareness campaigns, KCHC seeks to create an inclusive society where marginalized women can access essential services without stigma, discrimination, violence or exclusion.</p></div></div></section>
+			<section class="section about-focus" aria-labelledby="focus-title"><div class="section__inner about-focus__grid"><div class="about-focus__art" aria-hidden="true"><span>+</span><HeartbeatMotif /></div><div><p class="section-kicker">Who we centre</p><h2 id="focus-title" class="display">Lived experience leads the way.</h2><p>The organisation prioritises the lived experiences of marginalized women, including women living with HIV, sex workers, rural and underserved minority women, and women experiencing intersecting forms of marginalisation.</p><p>KCHC promotes community mobilisation, health equity, social and economic justice, movement building, visibility, leadership and access to safe spaces.</p></div></div></section>
+			<section class="section about-purpose" aria-labelledby="purpose-title"><div class="section__inner"><p class="section-kicker">Our direction</p><h2 id="purpose-title" class="display">The future we are working toward.</h2><div class="purpose-grid"><article><p>Mission</p><h3>Igniting change by uplifting marginalized voices through awareness and actions. Forging a world of equal opportunities and shared prosperity.</h3></article><article><p>Vision</p><h3>Uplifting marginalized communities through advocacy and awareness to foster equitable, thriving societies for everyone.</h3></article></div></div></section>
+			<section class="section values-section about-values" aria-labelledby="values-title"><div class="section__inner"><div class="values-section__heading"><div><p class="section-kicker">What guides us</p><h2 id="values-title" class="display">Our core values</h2></div><p>KCHC believes minority women deserve to live with dignity, access quality healthcare, participate meaningfully in decision-making and enjoy their fundamental human rights without fear.</p></div><ul class="values-grid">{values.map((value) => <li class="value-card"><ValueIcon name={value.name} /><h3>{value.label}</h3><p>{value.description}</p></li>)}</ul></div></section>
 		</main>
+		<SiteFooter />
 	</body>
 </html>
-
-<style>
-	.about-intro {
-		position: relative;
-		overflow: hidden;
-		padding: clamp(4rem, 9vw, 7rem) 1rem;
-		background: linear-gradient(120deg, #f1f5ef 0%, #fff 76%);
-	}
-	.about-intro::after {
-		position: absolute;
-		top: -12rem;
-		right: -7rem;
-		width: clamp(19rem, 40vw, 38rem);
-		aspect-ratio: 1;
-		border: 1px solid #c6d9c5;
-		border-radius: 50%;
-		box-shadow: 0 0 0 2rem rgb(198 217 197 / 13%), 0 0 0 4rem rgb(198 217 197 / 9%);
-		content: "";
-	}
-	.about-intro__inner { position: relative; z-index: 1; width: min(100%, 76rem); margin-inline: auto; }
-	.about-kicker {
-		margin: 0 0 1rem;
-		color: #315a38;
-		font-size: 0.82rem;
-		font-weight: 750;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	.about-intro h1 {
-		max-width: 16ch;
-		margin: 0;
-		color: #071e0a;
-		font-size: clamp(2.7rem, 6vw, 5rem);
-		line-height: 1.04;
-		letter-spacing: -0.05em;
-	}
-	.about-intro__summary {
-		max-width: 48rem;
-		margin: 1.5rem 0 0;
-		font-size: clamp(1.1rem, 2vw, 1.35rem);
-		line-height: 1.7;
-	}
-	.about-intro__detail { max-width: 48rem; margin: 0.9rem 0 0; color: #46534a; line-height: 1.7; }
-	.about-purpose {
-		width: min(100% - 2rem, 76rem);
-		margin: -1.5rem auto 0;
-		position: relative;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1rem;
-	}
-	.purpose-card { padding: clamp(1.5rem, 3.5vw, 2.5rem); border-radius: 0.5rem 0.5rem 3rem 0.5rem; background: #071e0a; color: #fff; }
-	.purpose-card .about-kicker { color: #c6d9c5; }
-	.purpose-card--vision { background: linear-gradient(145deg, #173d1d, #071e0a); }
-	.purpose-card__statement { margin: 0; font-size: clamp(1.1rem, 2vw, 1.45rem); font-weight: 600; line-height: 1.55; }
-	.values-section { padding: clamp(4rem, 8vw, 7rem) 1rem; }
-	.values-section__inner { width: min(100%, 76rem); margin-inline: auto; display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 3rem; }
-	.values-section h2 { margin: 0; color: #071e0a; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.04em; }
-	.values-grid { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; list-style: none; }
-	.values-grid li { padding: 1.15rem 1rem; border-left: 3px solid #9bb69d; border-radius: 0.25rem; background: #f1f5ef; color: #071e0a; font-size: 1.1rem; font-weight: 650; transition: background-color 180ms ease, transform 180ms ease; }
-	.values-grid li:hover { transform: translateX(3px); background: #e5eee3; }
-	@media (max-width: 42rem) {
-		.about-purpose { grid-template-columns: 1fr; margin-top: -1rem; }
-		.values-section__inner { grid-template-columns: 1fr; gap: 1.5rem; }
-	}
-</style>

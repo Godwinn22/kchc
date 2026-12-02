@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import HeartbeatMotif from '../components/HeartbeatMotif.astro';
 import TypingHeadline from '../components/TypingHeadline';
 import UpcomingEvents from '../components/UpcomingEvents';
@@ -135,14 +136,7 @@ const organizationJsonLd = {
 			</section>
 		</main>
 
-		<footer class="site-footer" id="contact">
-			<div class="site-footer__inner">
-				<div class="footer-brand"><a href="/" aria-label="KCHC home"><img src="/brand/kchc_logo_transparent.png" alt="Kentrick Centre for Health Care Foundation — Life Comes First" width="551" height="453" loading="lazy" /></a><p>Life Comes First</p></div>
-				<nav class="footer-links" aria-label="Footer navigation"><h2>Explore</h2><a href="/about/">About KCHC</a><a href="/events/">Events</a><a href="/gallery/">Gallery</a></nav>
-				<div class="footer-contact"><h2>Contact</h2><address>Plot 1285 Amakohia/Akwakuma Layout, Owerri, Imo State, Nigeria</address><a href="mailto:Infokchc@gmail.com">Infokchc@gmail.com</a><a href="tel:+2348130680504">+2348130680504</a></div>
-			</div>
-			<div class="site-footer__bottom">© {new Date().getFullYear()} Kentrick Centre for Health Care Foundation</div>
-		</footer>
+		<SiteFooter />
 		<script>
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav');

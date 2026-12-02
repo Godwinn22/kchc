@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import { getRecentAlbums } from '../../lib/content';
 import '../../styles/global.css';
 
@@ -15,5 +16,6 @@ const albums = getRecentAlbums(24);
 			<section class="page-hero gallery-hero" aria-labelledby="gallery-title"><div class="page-hero__inner"><p class="eyebrow">Moments and memories</p><h1 id="gallery-title" class="display">Stories held with care.</h1><p>Explore KCHC’s public albums. Images will be added only after consent and publication approval.</p></div></section>
 			<section class="section gallery-page"><div class="section__inner"><p class="section-kicker">Album collection</p><h2 class="display">From our community</h2><div class="gallery-album-grid">{albums.map((album) => <a class="gallery-album-card" href={`/gallery/${album.slug}/`}><img src={album.cover_image ?? '/images/sample-album-one.svg'} alt="" loading="lazy" width="960" height="640" /><div><span class="sample-label">Sample layout</span><h3>{album.title}</h3><p>Open album <span aria-hidden="true">↗</span></p></div></a>)}</div></div></section>
 		</main>
+		<SiteFooter />
 	</body>
 </html>
