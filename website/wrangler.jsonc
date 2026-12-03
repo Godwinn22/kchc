@@ -1,7 +1,7 @@
 {
 	"name": "kchc-website",
-	"main": "./dist/_worker.js/index.js",
-	"compatibility_date": "2026-12-03",
+	"main": "@astrojs/cloudflare/entrypoints/server",
+	"compatibility_date": "2026-11-30",
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./dist",

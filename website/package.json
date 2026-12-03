@@ -33,5 +33,9 @@
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3",
     "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261123.1": true,
+    "workerd@1.20261129.1": true
   }
 }
