@@ -9,7 +9,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const supabase = createSupabaseServerClient(context.request, context.cookies);
 	const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
-	const claims = claimsData?.claims;
 
 	if (claimsError) {
 		return new Response('Unable to verify administrator access right now.', {
@@ -18,7 +17,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		});
 	}
 
-	if (!claims?.sub) {
+	const userId = claimsData?.claims?.sub;
+	if (!userId) {
 		if (isSignInPath(context.url.pathname)) return noStore(await next());
 		return noStore(context.redirect('/admin/sign-in', 302));
 	}
@@ -26,7 +26,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const { data: profile, error: profileError } = await supabase
 		.from('profiles')
 		.select('role')
-		.eq('id', claims.sub)
+		.eq('id', userId)
 		.maybeSingle();
 
 	if (profileError) {

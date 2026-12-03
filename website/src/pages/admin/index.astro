@@ -1,8 +1,29 @@
 ---
 import SeoHead from '../../components/SeoHead.astro';
+import { createSupabaseServerClient } from '../../lib/supabase/server';
 import '../../styles/global.css';
 
 export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+
+// Keep the dashboard protected at the page itself as well as in middleware.
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+if (claimsError) return new Response('Unable to verify administrator access right now.', { status: 503 });
+const userId = claimsData?.claims?.sub;
+if (!userId) return Astro.redirect('/admin/sign-in/', 302);
+
+const { data: profile, error: profileError } = await supabase
+	.from('profiles')
+	.select('role')
+	.eq('id', userId)
+	.maybeSingle();
+if (profileError) return new Response('Unable to verify administrator access right now.', { status: 503 });
+if ((profile as { role: string } | null)?.role !== 'admin') {
+	return new Response('This account is not authorised to access the administrator area.', { status: 403 });
+}
 ---
 
 <!doctype html>
