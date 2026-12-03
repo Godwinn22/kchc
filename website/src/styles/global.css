@@ -175,3 +175,5 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.gallery-album-card__placeholder { position: absolute !important; inset: 0; background: radial-gradient(ellipse at 75% 20%, rgb(47 143 70 / 72%), transparent 42%), linear-gradient(135deg, #071e0a, #1e6b2e); }

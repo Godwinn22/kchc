@@ -18,8 +18,7 @@ const values = [
 	{ name: 'equity', label: 'Equity', description: 'We work toward fair access, opportunity and meaningful participation.' },
 	{ name: 'empathy', label: 'Empathy', description: 'We listen with compassion to the lived experiences of communities.' },
 ] as const;
-const upcomingEvents = getUpcomingEvents(3);
-const recentAlbums = getRecentAlbums(3);
+const [upcomingEvents, recentAlbums] = await Promise.all([getUpcomingEvents(3), getRecentAlbums(3)]);
 const organizationJsonLd = {
 	'@context': 'https://schema.org',
 	'@type': 'NGO',

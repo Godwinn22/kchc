@@ -1,0 +1,61 @@
+---
+import SeoHead from '../../components/SeoHead.astro';
+import '../../styles/global.css';
+
+export const prerender = false;
+
+const hasError = Astro.url.searchParams.get('error') === 'credentials';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="theme-color" content="#071E0A" />
+		<SeoHead title="Administrator sign in | KCHC" description="Secure administrator access for KCHC." path="/admin/sign-in/" noindex />
+		<title>Administrator sign in | KCHC</title>
+	</head>
+	<body class="admin-auth-page">
+		<main class="admin-auth-shell">
+			<a class="admin-auth-brand" href="/" aria-label="KCHC home">
+				<img src="/brand/kchc_logo_transparent.png" alt="Kentrick Centre for Health Care Foundation — Life Comes First" width="551" height="453" />
+			</a>
+			<section class="admin-auth-card" aria-labelledby="signin-title">
+				<p class="admin-auth-kicker">Secure administrator access</p>
+				<h1 id="signin-title">Welcome back.</h1>
+				<p class="admin-auth-intro">Sign in with an account authorised by KCHC.</p>
+				{hasError && <p class="admin-auth-error" role="alert">We could not verify that administrator sign-in. Check your details and access permission, then try again.</p>}
+				<form action="/api/admin/sign-in" method="post">
+					<label for="email">Email address</label>
+					<input id="email" name="email" type="email" autocomplete="username" maxlength="254" required />
+					<label for="password">Password</label>
+					<input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required />
+					<button class="button button--dark admin-auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+				</form>
+				<p class="admin-auth-note">Administrator accounts are managed by KCHC. Public registration is disabled.</p>
+			</section>
+			<a class="admin-auth-back" href="/">Return to the KCHC website</a>
+		</main>
+	</body>
+</html>
+
+<style>
+	.admin-auth-page { min-height: 100vh; background: var(--forest); color: white; }
+	.admin-auth-shell { min-height: 100vh; padding: 2rem 1.25rem; display: grid; place-items: center; align-content: center; gap: 1.5rem; }
+	.admin-auth-brand { display: block; width: min(10rem, 42vw); }
+	.admin-auth-brand img { display: block; width: 100%; height: auto; }
+	.admin-auth-card { width: min(100%, 30rem); padding: clamp(1.5rem, 5vw, 2.75rem); border: 1px solid rgb(255 255 255 / 14%); border-radius: 1.5rem; background: rgb(255 255 255 / 7%); box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 22%); }
+	.admin-auth-kicker { margin: 0 0 .8rem; color: #f2b134; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	.admin-auth-card h1 { margin: 0; font-family: "Fraunces Variable", Georgia, serif; font-size: clamp(2.5rem, 7vw, 3.5rem); line-height: 1.05; letter-spacing: -.04em; }
+	.admin-auth-intro { margin: .8rem 0 1.8rem; color: #d5e4d7; line-height: 1.6; }
+	.admin-auth-card form { display: grid; gap: .65rem; }
+	.admin-auth-card label { margin-top: .45rem; font-size: .88rem; font-weight: 700; }
+	.admin-auth-card input { width: 100%; min-height: 3.1rem; padding: .75rem .9rem; border: 1px solid rgb(255 255 255 / 24%); border-radius: .75rem; background: rgb(0 0 0 / 17%); color: white; font: inherit; }
+	.admin-auth-card input:focus-visible { outline: 3px solid #f2b134; outline-offset: 2px; }
+	.admin-auth-submit { min-height: 3.2rem; margin-top: .9rem; justify-content: center; }
+	.admin-auth-error { margin: 0 0 1.2rem; padding: .85rem 1rem; border: 1px solid #f0a69e; border-radius: .75rem; background: #401b19; color: white; line-height: 1.5; }
+	.admin-auth-note { margin: 1.4rem 0 0; color: #c5d6c8; font-size: .85rem; line-height: 1.6; }
+	.admin-auth-back { color: #e4eee5; font-size: .9rem; text-underline-offset: .2em; }
+	.admin-auth-back:hover { color: #f2b134; }
+</style>

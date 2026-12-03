@@ -1,0 +1,57 @@
+---
+import SeoHead from '../../components/SeoHead.astro';
+import '../../styles/global.css';
+
+export const prerender = false;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="theme-color" content="#071E0A" />
+		<SeoHead title="Admin dashboard | KCHC" description="KCHC administrator dashboard." path="/admin/" noindex />
+		<title>Admin dashboard | KCHC</title>
+	</head>
+	<body class="admin-dashboard-page">
+		<main class="admin-dashboard-shell">
+			<header class="admin-dashboard-header">
+				<a href="/" aria-label="KCHC home"><img src="/brand/kchc_logo_transparent.png" alt="Kentrick Centre for Health Care Foundation — Life Comes First" width="551" height="453" /></a>
+				<form action="/api/admin/sign-out" method="post"><button class="admin-signout" type="submit">Sign out</button></form>
+			</header>
+			<section class="admin-welcome" aria-labelledby="admin-title">
+				<p class="admin-dashboard-kicker">KCHC content management</p>
+				<h1 id="admin-title">Your workspace.</h1>
+				<p>Administrator access is active. Content management tools will be added here in the next steps.</p>
+			</section>
+			<section class="admin-tools" aria-label="Content areas">
+				<article><span aria-hidden="true">01</span><h2>Events</h2><p>Create and manage upcoming and past public events.</p><span class="admin-tool-status">Coming next</span></article>
+				<article><span aria-hidden="true">02</span><h2>Gallery</h2><p>Organise albums and prepare approved images for publication.</p><span class="admin-tool-status">Coming next</span></article>
+			</section>
+			<p class="admin-dashboard-footnote">Only authorised KCHC administrator accounts can access this area.</p>
+		</main>
+	</body>
+</html>
+
+<style>
+	.admin-dashboard-page { min-height: 100vh; background: var(--offwhite); color: #17211a; }
+	.admin-dashboard-shell { width: min(100% - 2.5rem, 76rem); margin-inline: auto; padding-block: 1.5rem 4rem; }
+	.admin-dashboard-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1rem; border-radius: 1rem; background: var(--forest); }
+	.admin-dashboard-header > a { display: block; width: 6.5rem; }
+	.admin-dashboard-header img { display: block; width: 100%; height: auto; }
+	.admin-signout { padding: .65rem 1rem; border: 1px solid rgb(255 255 255 / 48%); border-radius: 999px; background: transparent; color: white; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+	.admin-signout:hover { border-color: #f2b134; color: #f2b134; }
+	.admin-welcome { padding-block: clamp(3rem, 8vw, 6rem) 2rem; }
+	.admin-dashboard-kicker { margin: 0 0 .8rem; color: var(--green-mid); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	.admin-welcome h1 { margin: 0; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: clamp(3rem, 7vw, 5.4rem); line-height: 1; letter-spacing: -.05em; }
+	.admin-welcome > p:last-child { max-width: 42rem; margin: 1.2rem 0 0; color: #46534a; font-size: 1.1rem; line-height: 1.7; }
+	.admin-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+	.admin-tools article { min-height: 15rem; padding: clamp(1.4rem, 4vw, 2.2rem); border: 1px solid #dce5dc; border-radius: 1.4rem; background: white; box-shadow: 0 .7rem 2rem rgb(7 30 10 / 5%); }
+	.admin-tools article > span:first-child { color: var(--green-mid); font-size: .8rem; font-weight: 800; letter-spacing: .1em; }
+	.admin-tools h2 { margin: 1.3rem 0 .5rem; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: 2rem; }
+	.admin-tools p { max-width: 26rem; color: #46534a; line-height: 1.6; }
+	.admin-tool-status { display: inline-flex; margin-top: .5rem; padding: .4rem .7rem; border-radius: 999px; background: var(--mint); color: var(--forest); font-size: .75rem; font-weight: 800; }
+	.admin-dashboard-footnote { margin-top: 2rem; color: #5c685e; font-size: .88rem; }
+	@media (max-width: 42rem) { .admin-tools { grid-template-columns: 1fr; }.admin-tools article { min-height: 0; } }
+</style>
