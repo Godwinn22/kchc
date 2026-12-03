@@ -1,14 +1,14 @@
 export type ContentStatus = 'draft' | 'published';
 export type AdminRole = 'admin';
 
-export interface ProfileRow {
+export type ProfileRow = {
 	id: string;
 	role: AdminRole;
 	created_at: string;
 	updated_at: string;
 }
 
-export interface EventRow {
+export type EventRow = {
 	id: string;
 	slug: string;
 	title: string;
@@ -25,7 +25,7 @@ export interface EventRow {
 	deleted_at: string | null;
 }
 
-export interface AlbumRow {
+export type AlbumRow = {
 	id: string;
 	slug: string;
 	title: string;
@@ -39,7 +39,7 @@ export interface AlbumRow {
 	deleted_at: string | null;
 }
 
-export interface PhotoRow {
+export type PhotoRow = {
 	id: string;
 	album_id: string;
 	storage_path: string;
@@ -54,10 +54,10 @@ export interface PhotoRow {
 export interface Database {
 	public: {
 		Tables: {
-			profiles: { Row: ProfileRow; Insert: Omit<ProfileRow, 'created_at' | 'updated_at'>; Update: Partial<Omit<ProfileRow, 'id' | 'created_at'>> };
-			events: { Row: EventRow; Insert: Omit<EventRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<EventRow, 'id' | 'created_at'>> };
-			albums: { Row: AlbumRow; Insert: Omit<AlbumRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<AlbumRow, 'id' | 'created_at'>> };
-			photos: { Row: PhotoRow; Insert: Omit<PhotoRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<PhotoRow, 'id' | 'created_at'>> };
+			profiles: { Row: ProfileRow; Insert: Omit<ProfileRow, 'created_at' | 'updated_at'>; Update: Partial<Omit<ProfileRow, 'id' | 'created_at'>>; Relationships: [] };
+			events: { Row: EventRow; Insert: Omit<EventRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<EventRow, 'id' | 'created_at'>>; Relationships: [] };
+			albums: { Row: AlbumRow; Insert: Omit<AlbumRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<AlbumRow, 'id' | 'created_at'>>; Relationships: [] };
+			photos: { Row: PhotoRow; Insert: Omit<PhotoRow, 'id' | 'created_at' | 'updated_at' | 'deleted_at'> & { id?: string; deleted_at?: string | null }; Update: Partial<Omit<PhotoRow, 'id' | 'created_at'>>; Relationships: [] };
 		};
 		Views: Record<string, never>;
 		Functions: Record<string, never>;

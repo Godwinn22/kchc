@@ -47,7 +47,7 @@ if ((profile as { role: string } | null)?.role !== 'admin') {
 				<p>Administrator access is active. Content management tools will be added here in the next steps.</p>
 			</section>
 			<section class="admin-tools" aria-label="Content areas">
-				<article><span aria-hidden="true">01</span><h2>Events</h2><p>Create and manage upcoming and past public events.</p><span class="admin-tool-status">Coming next</span></article>
+				<article><span aria-hidden="true">01</span><h2>Events</h2><p>Create and manage upcoming and past public events.</p><a class="admin-tool-link" href="/admin/events/">Manage events <span aria-hidden="true">→</span></a></article>
 				<article><span aria-hidden="true">02</span><h2>Gallery</h2><p>Organise albums and prepare approved images for publication.</p><span class="admin-tool-status">Coming next</span></article>
 			</section>
 			<p class="admin-dashboard-footnote">Only authorised KCHC administrator accounts can access this area.</p>
@@ -73,6 +73,7 @@ if ((profile as { role: string } | null)?.role !== 'admin') {
 	.admin-tools h2 { margin: 1.3rem 0 .5rem; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: 2rem; }
 	.admin-tools p { max-width: 26rem; color: #46534a; line-height: 1.6; }
 	.admin-tool-status { display: inline-flex; margin-top: .5rem; padding: .4rem .7rem; border-radius: 999px; background: var(--mint); color: var(--forest); font-size: .75rem; font-weight: 800; }
+	.admin-tool-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .55rem; color: var(--green-mid); font-size: .9rem; font-weight: 800; text-decoration: none; }.admin-tool-link:hover { color: var(--forest); text-decoration: underline; text-underline-offset: .2em; }
 	.admin-dashboard-footnote { margin-top: 2rem; color: #5c685e; font-size: .88rem; }
 	@media (max-width: 42rem) { .admin-tools { grid-template-columns: 1fr; }.admin-tools article { min-height: 0; } }
 </style>

@@ -19,8 +19,8 @@ const photos = await getPhotosForAlbum(album.id);
 	<body>
 		<SiteHeader />
 		<main id="main-content" class="page-shell">
-			<section class="album-hero" aria-labelledby="album-title"><div class="album-hero__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10"><a class="back-link" href="/gallery/">← All albums</a>{album.preview_only && <span class="sample-label">Sample layout</span>}<h1 id="album-title" class="display">{album.title}</h1>{album.preview_only && <p>Placeholder artwork for layout review. It does not depict KCHC activities or community members.</p>}</div></section>
-			<section class="section album-page"><div class="section__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10"><p class="section-kicker">Album images</p><h2 class="display">View the collection</h2>{photos.length > 0 ? <GalleryLightbox client:visible photos={photos} /> : <p class="section-empty">Images will be added to this album.</p>}</div></section>
+			<section class="album-hero" aria-labelledby="album-title"><div class="album-hero__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><a class="back-link" href="/gallery/">← All albums</a>{album.preview_only && <span class="sample-label">Sample layout</span>}<h1 id="album-title" class="display">{album.title}</h1>{album.preview_only && <p>Placeholder artwork for layout review. It does not depict KCHC activities or community members.</p>}</div></section>
+			<section class="section album-page"><div class="section__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><p class="section-kicker">Album images</p><h2 class="display">View the collection</h2>{photos.length > 0 ? <GalleryLightbox client:visible photos={photos} /> : <p class="section-empty">Images will be added to this album.</p>}</div></section>
 		</main>
 		<SiteFooter />
 	</body>
