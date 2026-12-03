@@ -88,11 +88,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .about-teaser__copy p:not(.section-kicker) { max-width: 43rem; color: #3b4b3e; font-size: 1.08rem; line-height: 1.8; }
 .text-link { display: inline-flex; align-items: center; gap: .55rem; margin-top: .6rem; color: var(--green-mid); font-weight: 800; text-decoration: none; }
 .text-link span { display: inline-block; transition: transform .2s ease; }.text-link:hover span { transform: translateX(4px); }
-.about-art { position: relative; min-height: 23rem; overflow: hidden; border-radius: 2rem 2rem 6rem 2rem; background: linear-gradient(145deg, #1e6b2e, #071e0a); }
-.about-art::before, .about-art::after { position: absolute; border: 1px solid rgb(255 255 255 / 25%); border-radius: 50%; content: ""; }
-.about-art::before { width: 25rem; aspect-ratio: 1; top: -8rem; right: -5rem; }.about-art::after { width: 18rem; aspect-ratio: 1; top: -4rem; right: -1.5rem; }
-.about-art__pulse { position: absolute; left: -5%; top: 42%; width: 110%; color: #b3dcb9; }
-.about-art__caption { position: absolute; left: 2rem; bottom: 1.8rem; max-width: 18rem; color: white; font-family: "Fraunces Variable", Georgia, serif; font-size: 1.7rem; line-height: 1.2; }
+.about-teaser__image { position: relative; height: 22rem; margin: 0; overflow: hidden; border: 1px solid rgb(7 30 10 / 12%); border-radius: 2rem 2rem 6rem 2rem; background: var(--forest); box-shadow: 1.25rem 1.25rem 0 rgb(47 143 70 / 17%); }
+.about-teaser__image::after { position: absolute; inset: 0; background: linear-gradient(135deg, rgb(7 30 10 / 15%), transparent 55%); content: ""; pointer-events: none; }.about-teaser__image img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 .values-section { background: var(--forest); color: white; }
 .values-section .section-kicker { color: #b3dcb9; }.values-section h2 { color: white; }
 .values-section__heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
@@ -160,7 +157,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 	.hero { min-height: auto; padding: 8rem 1.25rem 4rem; }
 	.hero__inner { grid-template-columns: 1fr; gap: 1rem; }.hero__headline { max-width: 15ch; min-height: 4.16em; font-size: clamp(2.6rem, 9vw, 4rem); }
 	.hero__image-panel { width: min(100%, 27rem); justify-self: start; border-radius: 1.5rem 1.5rem 4rem 1.5rem; box-shadow: -1rem 1rem 0 rgb(47 143 70 / 22%), 0 1rem 3rem rgb(0 0 0 / 22%); }
-	.about-teaser__grid { grid-template-columns: 1fr; }.about-art { min-height: 18rem; }
+	.about-teaser__grid { grid-template-columns: 1fr; }.about-teaser__image { height: 20rem; }
 	.values-section__heading, .section-heading-row { align-items: start; flex-direction: column; }
 	.values-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.value-card { min-height: 13rem; padding: 1.25rem; }
 	.event-grid { grid-template-columns: 1fr; }.event-card { min-height: 0; }
