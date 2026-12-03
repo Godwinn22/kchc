@@ -7,9 +7,7 @@ import { albums } from '../../data/albums';
 import { getPhotosForAlbum } from '../../lib/content';
 import '../../styles/global.css';
 
-export function getStaticPaths() {
-	return albums.map((album) => ({ params: { slug: album.slug } }));
-}
+export const prerender = false;
 
 const album = albums.find((entry) => entry.slug === Astro.params.slug);
 if (!album) return Astro.redirect('/gallery/');

@@ -5,6 +5,8 @@ import SeoHead from '../../components/SeoHead.astro';
 import { getPastEvents, getUpcomingEvents } from '../../lib/content';
 import '../../styles/global.css';
 
+export const prerender = false;
+
 const upcomingEvents = getUpcomingEvents();
 const pastEvents = getPastEvents();
 const hasPublishedEvents = [...upcomingEvents, ...pastEvents].some((event) => !event.preview_only);

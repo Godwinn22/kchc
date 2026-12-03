@@ -6,6 +6,8 @@ import HeartbeatMotif from '../components/HeartbeatMotif.astro';
 import ValueIcon from '../components/ValueIcon.astro';
 import '../styles/global.css';
 
+export const prerender = true;
+
 const values = [
 	{ name: 'honesty', label: 'Honesty', description: 'We communicate with openness, care and integrity.' },
 	{ name: 'accountability', label: 'Accountability', description: 'We take responsibility for our decisions and commitments.' },

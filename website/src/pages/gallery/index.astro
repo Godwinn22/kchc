@@ -5,6 +5,8 @@ import SeoHead from '../../components/SeoHead.astro';
 import { getRecentAlbums } from '../../lib/content';
 import '../../styles/global.css';
 
+export const prerender = false;
+
 const albums = getRecentAlbums(24);
 const hasPublishedAlbums = albums.some((album) => !album.preview_only);
 ---
