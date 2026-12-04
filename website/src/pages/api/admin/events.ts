@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		(intentValue !== null && typeof intentValue !== 'string')
 	) return noStore(redirect('/admin/events/?error=invalid', 303));
 	const intent = intentValue ?? 'draft';
-	if (intent !== 'draft' && intent !== 'publish' && intent !== 'delete') {
+	if (intent !== 'draft' && intent !== 'publish' && intent !== 'delete' && intent !== 'unpublish') {
 		return noStore(redirect('/admin/events/?error=invalid', 303));
 	}
 
@@ -53,6 +53,26 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		}
 		if (!deletedEvent) return noStore(redirect('/admin/events/?error=not-found', 303));
 		return noStore(redirect('/admin/events/?deleted=1', 303));
+	}
+
+	if (intent === 'unpublish') {
+		if (typeof eventIdValue !== 'string' || !isUuid(eventIdValue)) {
+			return noStore(redirect('/admin/events/?error=not-found', 303));
+		}
+		const { data: unpublishedEvent, error } = await supabase
+			.from('events')
+			.update({ status: 'draft', published_at: null })
+			.eq('id', eventIdValue)
+			.eq('status', 'published')
+			.is('deleted_at', null)
+			.select('id')
+			.maybeSingle();
+		if (error) {
+			console.error('Unable to unpublish administrator event:', error.code);
+			return noStore(redirect('/admin/events/?error=unpublish', 303));
+		}
+		if (!unpublishedEvent) return noStore(redirect('/admin/events/?error=not-found', 303));
+		return noStore(redirect('/admin/events/?unpublished=1', 303));
 	}
 
 	const titleValue = form.get('title');
