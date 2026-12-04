@@ -1,6 +1,7 @@
 ---
 import SeoHead from '../../../components/SeoHead.astro';
 import AlbumPhotoManager, { type ManagedAlbumPhoto } from '../../../components/AlbumPhotoManager';
+import AlbumDraftCreator from '../../../components/AlbumDraftCreator';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 import type { AlbumRow, EventRow, PhotoRow } from '../../../lib/supabase/database.types';
 import { parseMediaPath } from '../../../lib/media-path';
@@ -55,6 +56,7 @@ const coverUpdated = Astro.url.searchParams.get('cover-updated') === '1';
 const photoUpdated = Astro.url.searchParams.get('photo-updated') === '1';
 const photoRemoved = Astro.url.searchParams.get('photo-removed') === '1';
 const photoCleanupFailed = Astro.url.searchParams.get('cleanup') === '1';
+const partialUpload = Astro.url.searchParams.get('upload') === 'partial';
 const errorCode = Astro.url.searchParams.get('error');
 const errorMessages: Record<string, string> = {
 	title: 'Enter an album title of 1 to 160 characters.',
@@ -105,6 +107,7 @@ const eventTitles = new Map(events.map((event) => [event.id, event.title]));
 			{photoUpdated && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Image details saved.</p>}
 			{photoRemoved && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Image removed from the album.</p>}
 			{photoCleanupFailed && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">The image was removed from the album but its stored file could not be cleaned up. Contact your site administrator.</p>}
+			{partialUpload && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">Your album draft was saved, but some selected photos could not be uploaded. You can select them again in Album images below.</p>}
 			{errorMessage && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">{errorMessage}</p>}
 			{invalidEditRequest && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">That album is no longer available for editing.</p>}
 			{albumsError && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">Albums could not be loaded. Please refresh to try again.</p>}
@@ -128,7 +131,7 @@ const eventTitles = new Map(events.map((event) => [event.id, event.title]));
 					<p class="admin-gallery-kicker">{editing ? editingPublished ? 'Edit published album' : 'Edit album draft' : 'New album'}</p>
 					<h2 id="album-form-title">{editing ? 'Album details.' : 'Create an album.'}</h2>
 					{editingPublished && <p class="admin-album-edit-warning">Saved changes will be visible on the public website immediately.</p>}
-					<form action="/api/admin/albums" method="post">
+					{editing ? <form action="/api/admin/albums" method="post">
 						{editing && <input type="hidden" name="album_id" value={editing.id} />}
 						<label for="album-title">Album title <span aria-hidden="true">*</span></label>
 						<input id="album-title" name="title" type="text" maxlength="160" required autocomplete="off" value={editing?.title ?? ''} />
@@ -147,7 +150,7 @@ const eventTitles = new Map(events.map((event) => [event.id, event.title]));
 									: <button class="admin-album-button admin-album-button--secondary" type="submit" name="intent" value="draft">Save as draft</button>}
 							{editing && <a class="admin-album-cancel" href="/admin/gallery/">Cancel editing</a>}
 						</div>
-					</form>
+					</form> : <AlbumDraftCreator client:load events={events} />}
 					{editing && <AlbumPhotoManager client:load albumId={editing.id} status={editing.status} photos={managedPhotos} />}
 				</section>
 			</div>
