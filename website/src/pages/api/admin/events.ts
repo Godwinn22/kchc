@@ -26,6 +26,35 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 
 	const form = await request.formData();
 	const eventIdValue = form.get('event_id');
+	const intentValue = form.get('intent');
+	if (
+		(eventIdValue !== null && typeof eventIdValue !== 'string') ||
+		(intentValue !== null && typeof intentValue !== 'string')
+	) return noStore(redirect('/admin/events/?error=invalid', 303));
+	const intent = intentValue ?? 'draft';
+	if (intent !== 'draft' && intent !== 'publish' && intent !== 'delete') {
+		return noStore(redirect('/admin/events/?error=invalid', 303));
+	}
+
+	if (intent === 'delete') {
+		if (typeof eventIdValue !== 'string' || !isUuid(eventIdValue)) {
+			return noStore(redirect('/admin/events/?error=not-found', 303));
+		}
+		const { data: deletedEvent, error } = await supabase
+			.from('events')
+			.update({ deleted_at: new Date().toISOString() })
+			.eq('id', eventIdValue)
+			.is('deleted_at', null)
+			.select('id')
+			.maybeSingle();
+		if (error) {
+			console.error('Unable to delete administrator event:', error.code);
+			return noStore(redirect('/admin/events/?error=delete', 303));
+		}
+		if (!deletedEvent) return noStore(redirect('/admin/events/?error=not-found', 303));
+		return noStore(redirect('/admin/events/?deleted=1', 303));
+	}
+
 	const titleValue = form.get('title');
 	const descriptionValue = form.get('description');
 	const locationValue = form.get('location');
@@ -34,27 +63,25 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 	const registrationValue = form.get('registration_url');
 
 	if (
-		(eventIdValue !== null && typeof eventIdValue !== 'string') ||
 		typeof titleValue !== 'string' || typeof descriptionValue !== 'string' ||
 		typeof locationValue !== 'string' || typeof startValue !== 'string' ||
 		typeof endValue !== 'string' || typeof registrationValue !== 'string'
 	) return noStore(redirect('/admin/events/?error=invalid', 303));
+	const isPublishing = intent === 'publish';
 
 	const title = titleValue.trim();
 	const description = descriptionValue.trim();
 	const location = locationValue.trim();
 	const registrationUrl = registrationValue.trim();
-	if (!title || title.length > 160 || description.length > 10_000 || location.length > 240 || registrationUrl.length > 2_048) {
-		return noStore(redirect('/admin/events/?error=invalid', 303));
-	}
+	if (!title || title.length > 160) return noStore(redirect('/admin/events/?error=title', 303));
+	if (description.length > 10_000) return noStore(redirect('/admin/events/?error=description', 303));
+	if (location.length > 240) return noStore(redirect('/admin/events/?error=location', 303));
+	if (registrationUrl.length > 2_048 || (registrationUrl && !isHttpUrl(registrationUrl))) return noStore(redirect('/admin/events/?error=url', 303));
 
 	const startDate = parseLagosDate(startValue);
 	const endDate = parseLagosDate(endValue);
 	if ((startValue && !startDate) || (endValue && !endDate) || (startDate && endDate && endDate < startDate)) {
-		return noStore(redirect('/admin/events/?error=invalid', 303));
-	}
-	if (registrationUrl && !isHttpUrl(registrationUrl)) {
-		return noStore(redirect('/admin/events/?error=invalid', 303));
+		return noStore(redirect('/admin/events/?error=date', 303));
 	}
 
 	const eventValues = {
@@ -68,7 +95,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 	};
 
 	if (typeof eventIdValue === 'string' && eventIdValue) {
-		if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventIdValue)) {
+		if (!isUuid(eventIdValue)) {
 			return noStore(redirect('/admin/events/?error=not-editable', 303));
 		}
 
@@ -87,7 +114,11 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 
 		const { data: updatedDraft, error } = await supabase
 			.from('events')
-			.update(eventValues)
+			.update({
+				...eventValues,
+				status: isPublishing ? 'published' : 'draft',
+				published_at: isPublishing ? new Date().toISOString() : null,
+			})
 			.eq('id', eventIdValue)
 			.eq('status', 'draft')
 			.is('deleted_at', null)
@@ -99,14 +130,14 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 			return noStore(redirect('/admin/events/?error=save', 303));
 		}
 		if (!updatedDraft) return noStore(redirect('/admin/events/?error=not-editable', 303));
-		return noStore(redirect('/admin/events/?updated=1', 303));
+		return noStore(redirect(isPublishing ? '/admin/events/?published=1' : '/admin/events/?updated=1', 303));
 	}
 
 	const { error } = await supabase.from('events').insert({
 		...eventValues,
 		cover_image_path: null,
-		status: 'draft',
-		published_at: null,
+		status: isPublishing ? 'published' : 'draft',
+		published_at: isPublishing ? new Date().toISOString() : null,
 	});
 
 	if (error?.code === '23505') return noStore(redirect('/admin/events/?error=duplicate', 303));
@@ -114,12 +145,16 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		console.error('Unable to create administrator event draft:', error.code);
 		return noStore(redirect('/admin/events/?error=save', 303));
 	}
-	return noStore(redirect('/admin/events/?created=1', 303));
+	return noStore(redirect(isPublishing ? '/admin/events/?published=1' : '/admin/events/?created=1', 303));
 };
 
 function isSameOrigin(request: Request): boolean {
 	const origin = request.headers.get('origin');
 	return Boolean(origin && origin === new URL(request.url).origin);
+}
+
+function isUuid(value: string): boolean {
+	return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 function isHttpUrl(value: string): boolean {
