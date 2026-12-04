@@ -25,6 +25,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 	}
 
 	const form = await request.formData();
+	const eventIdValue = form.get('event_id');
 	const titleValue = form.get('title');
 	const descriptionValue = form.get('description');
 	const locationValue = form.get('location');
@@ -33,6 +34,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 	const registrationValue = form.get('registration_url');
 
 	if (
+		(eventIdValue !== null && typeof eventIdValue !== 'string') ||
 		typeof titleValue !== 'string' || typeof descriptionValue !== 'string' ||
 		typeof locationValue !== 'string' || typeof startValue !== 'string' ||
 		typeof endValue !== 'string' || typeof registrationValue !== 'string'
@@ -55,7 +57,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		return noStore(redirect('/admin/events/?error=invalid', 303));
 	}
 
-	const { error } = await supabase.from('events').insert({
+	const eventValues = {
 		slug: createSlug(title),
 		title,
 		description: description || null,
@@ -63,6 +65,45 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		start_datetime: startDate ?? null,
 		end_datetime: endDate ?? null,
 		registration_url: registrationUrl || null,
+	};
+
+	if (typeof eventIdValue === 'string' && eventIdValue) {
+		if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(eventIdValue)) {
+			return noStore(redirect('/admin/events/?error=not-editable', 303));
+		}
+
+		const { data: existingDraft, error: draftLookupError } = await supabase
+			.from('events')
+			.select('id')
+			.eq('id', eventIdValue)
+			.eq('status', 'draft')
+			.is('deleted_at', null)
+			.maybeSingle();
+		if (draftLookupError) {
+			console.error('Unable to verify event draft before update:', draftLookupError.code);
+			return noStore(redirect('/admin/events/?error=save', 303));
+		}
+		if (!existingDraft) return noStore(redirect('/admin/events/?error=not-editable', 303));
+
+		const { data: updatedDraft, error } = await supabase
+			.from('events')
+			.update(eventValues)
+			.eq('id', eventIdValue)
+			.eq('status', 'draft')
+			.is('deleted_at', null)
+			.select('id')
+			.maybeSingle();
+		if (error?.code === '23505') return noStore(redirect('/admin/events/?error=duplicate', 303));
+		if (error) {
+			console.error('Unable to update administrator event draft:', error.code);
+			return noStore(redirect('/admin/events/?error=save', 303));
+		}
+		if (!updatedDraft) return noStore(redirect('/admin/events/?error=not-editable', 303));
+		return noStore(redirect('/admin/events/?updated=1', 303));
+	}
+
+	const { error } = await supabase.from('events').insert({
+		...eventValues,
 		cover_image_path: null,
 		status: 'draft',
 		published_at: null,

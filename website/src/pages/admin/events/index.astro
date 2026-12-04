@@ -30,6 +30,10 @@ const { data: eventData, error: eventsError } = await supabase
 	.order('created_at', { ascending: false });
 const events = (eventData ?? []) as EventRow[];
 const created = Astro.url.searchParams.get('created') === '1';
+const updated = Astro.url.searchParams.get('updated') === '1';
+const editId = Astro.url.searchParams.get('edit');
+const editing = editId ? events.find((event) => event.id === editId && event.status === 'draft') : undefined;
+const invalidEditRequest = Boolean(editId && !editing);
 const errorCode = Astro.url.searchParams.get('error');
 const errorMessage = errorCode === 'invalid'
 	? 'Check the form fields. Title is required; dates and URLs must be valid.'
@@ -37,10 +41,15 @@ const errorMessage = errorCode === 'invalid'
 		? 'An event with a similar title already exists. Adjust the title and try again.'
 		: errorCode === 'save'
 			? 'The draft could not be saved. Please try again.'
+			: errorCode === 'not-editable'
+				? 'That event is no longer an editable draft. Published events cannot be changed here.'
 			: null;
 const formatDate = (value: string | null) => value
 	? new Intl.DateTimeFormat('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).format(new Date(value))
 	: null;
+const toLagosInputValue = (value: string | null) => value
+	? new Date(new Date(value).getTime() + 60 * 60 * 1000).toISOString().slice(0, 16)
+	: '';
 ---
 
 <!doctype html>
@@ -64,30 +73,33 @@ const formatDate = (value: string | null) => value
 				<p>Create event drafts here. A draft stays private until publishing tools are added and an administrator publishes it.</p>
 			</section>
 			{created && <p class="admin-event-notice admin-event-notice--success" role="status">Event draft saved. It is not visible on the public website.</p>}
+			{updated && <p class="admin-event-notice admin-event-notice--success" role="status">Event draft updated. It is still private and has not been published.</p>}
 			{errorMessage && <p class="admin-event-notice admin-event-notice--error" role="alert">{errorMessage}</p>}
+			{invalidEditRequest && <p class="admin-event-notice admin-event-notice--error" role="alert">Only existing draft events can be edited here.</p>}
 			{eventsError && <p class="admin-event-notice admin-event-notice--error" role="alert">Events could not be loaded. Please refresh to try again.</p>}
 			<div class="admin-events-grid">
 				<section class="admin-event-list" aria-labelledby="event-list-title">
 					<div class="admin-events-section-heading"><div><p class="admin-dashboard-kicker">Your content</p><h2 id="event-list-title">Events <span>({events.length})</span></h2></div></div>
-					{eventsError ? null : events.length ? <ul>{events.map((event) => <li><div><h3>{event.title}</h3><p>{event.start_datetime ? formatDate(event.start_datetime) : 'Date to be confirmed'}{event.location ? ` · ${event.location}` : ''}</p></div><span class={event.status === 'published' ? 'admin-event-status admin-event-status--published' : 'admin-event-status'}>{event.status === 'published' ? 'Published' : 'Draft'}</span></li>)}</ul> : <p class="admin-event-empty">No event drafts or published events yet. Create your first draft using the form.</p>}
+					{eventsError ? null : events.length ? <ul>{events.map((event) => <li><div><h3>{event.title}</h3><p>{event.start_datetime ? formatDate(event.start_datetime) : 'Date to be confirmed'}{event.location ? ` · ${event.location}` : ''}</p></div><div class="admin-event-row-actions"><span class={event.status === 'published' ? 'admin-event-status admin-event-status--published' : 'admin-event-status'}>{event.status === 'published' ? 'Published' : 'Draft'}</span>{event.status === 'draft' && <a class="admin-event-edit-link" href={`/admin/events/?edit=${event.id}#event-form`}>Edit draft</a>}</div></li>)}</ul> : <p class="admin-event-empty">No event drafts or published events yet. Create your first draft using the form.</p>}
 				</section>
-			<section class="admin-event-form-panel" aria-labelledby="create-event-title">
-				<p class="admin-dashboard-kicker">New event</p>
-				<h2 id="create-event-title">Start a draft.</h2>
+			<section class="admin-event-form-panel" id="event-form" aria-labelledby="create-event-title">
+				<p class="admin-dashboard-kicker">{editing ? 'Edit event draft' : 'New event'}</p>
+				<h2 id="create-event-title">{editing ? 'Update this draft.' : 'Start a draft.'}</h2>
 				<form action="/api/admin/events" method="post">
+					{editing && <input type="hidden" name="event_id" value={editing.id} />}
 					<label for="title">Event title <span aria-hidden="true">*</span></label>
-					<input id="title" name="title" type="text" maxlength="160" required autocomplete="off" />
+					<input id="title" name="title" type="text" maxlength="160" required autocomplete="off" value={editing?.title ?? ''} />
 					<label for="description">Description <span>Optional</span></label>
-					<textarea id="description" name="description" rows="4" maxlength="10000"></textarea>
+					<textarea id="description" name="description" rows="4" maxlength="10000">{editing?.description ?? ''}</textarea>
 					<label for="location">Location <span>Optional</span></label>
-					<input id="location" name="location" type="text" maxlength="240" />
+					<input id="location" name="location" type="text" maxlength="240" value={editing?.location ?? ''} />
 					<div class="admin-event-dates">
-						<div><label for="start_datetime">Start date and time <span>Optional</span></label><input id="start_datetime" name="start_datetime" type="datetime-local" /></div>
-						<div><label for="end_datetime">End date and time <span>Optional</span></label><input id="end_datetime" name="end_datetime" type="datetime-local" /></div>
+						<div><label for="start_datetime">Start date and time <span>Optional</span></label><input id="start_datetime" name="start_datetime" type="datetime-local" value={toLagosInputValue(editing?.start_datetime ?? null)} /></div>
+						<div><label for="end_datetime">End date and time <span>Optional</span></label><input id="end_datetime" name="end_datetime" type="datetime-local" value={toLagosInputValue(editing?.end_datetime ?? null)} /></div>
 					</div>
 					<label for="registration_url">Registration link <span>Optional</span></label>
-					<input id="registration_url" name="registration_url" type="url" maxlength="2048" inputmode="url" placeholder="https://" />
-					<button class="button button--dark admin-event-submit" type="submit">Save as draft <span aria-hidden="true">→</span></button>
+					<input id="registration_url" name="registration_url" type="url" maxlength="2048" inputmode="url" placeholder="https://" value={editing?.registration_url ?? ''} />
+					<div class="admin-event-form-actions"><button class="button button--dark admin-event-submit" type="submit">{editing ? 'Save draft changes' : 'Save as draft'} <span aria-hidden="true">→</span></button>{editing && <a class="admin-event-cancel-link" href="/admin/events/">Cancel editing</a>}</div>
 				</form>
 			</section>
 			</div>
@@ -107,8 +119,8 @@ const formatDate = (value: string | null) => value
 	.admin-event-notice { margin: 0 0 1rem; padding: .85rem 1rem; border-radius: .8rem; line-height: 1.5; }.admin-event-notice--success { border: 1px solid #b7d5bb; background: var(--mint); color: var(--forest); }.admin-event-notice--error { border: 1px solid #e9b7b1; background: #fff1ef; color: #54231d; }
 	.admin-events-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(19rem, .9fr); align-items: start; gap: 1.2rem; }.admin-event-list, .admin-event-form-panel { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid #dce5dc; border-radius: 1.25rem; background: white; box-shadow: 0 .6rem 1.8rem rgb(7 30 10 / 5%); }
 	.admin-events-section-heading h2, .admin-event-form-panel h2 { margin: 0; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: 2rem; letter-spacing: -.03em; }.admin-events-section-heading h2 span { color: #718073; font-family: "DM Sans Variable", Arial, sans-serif; font-size: 1rem; }
-	.admin-event-list ul { margin: 1.1rem 0 0; padding: 0; list-style: none; }.admin-event-list li { padding: 1rem 0; display: flex; align-items: center; justify-content: space-between; gap: .8rem; border-top: 1px solid #e7ece6; }.admin-event-list li h3 { margin: 0; color: var(--forest); font-size: 1rem; }.admin-event-list li p { margin: .35rem 0 0; color: #59665b; font-size: .86rem; line-height: 1.5; }.admin-event-status { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; background: #fff2cf; color: #55400e; font-size: .7rem; font-weight: 800; text-transform: uppercase; }.admin-event-status--published { background: var(--mint); color: var(--forest); }.admin-event-empty { margin: 1.2rem 0 0; padding: 1rem; border: 1px dashed #b6c5b7; border-radius: .8rem; color: #536055; line-height: 1.55; }
-	.admin-event-form-panel > .admin-dashboard-kicker { margin-bottom: .4rem; }.admin-event-form-panel form { margin-top: 1.2rem; display: grid; gap: .45rem; }.admin-event-form-panel label { margin-top: .35rem; color: #26342a; font-size: .83rem; font-weight: 750; }.admin-event-form-panel label span { color: #667368; font-size: .72rem; font-weight: 500; }.admin-event-form-panel input, .admin-event-form-panel textarea { width: 100%; min-width: 0; padding: .7rem .75rem; border: 1px solid #cbd7cc; border-radius: .65rem; background: white; color: #17211a; font: inherit; font-size: .92rem; }.admin-event-form-panel input { min-height: 2.8rem; }.admin-event-form-panel textarea { resize: vertical; }.admin-event-form-panel input:focus-visible, .admin-event-form-panel textarea:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }.admin-event-dates { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }.admin-event-dates > div { min-width: 0; }.admin-event-submit { min-height: 3rem; margin-top: .8rem; justify-content: center; }
+	.admin-event-list ul { margin: 1.1rem 0 0; padding: 0; list-style: none; }.admin-event-list li { padding: 1rem 0; display: flex; align-items: center; justify-content: space-between; gap: .8rem; border-top: 1px solid #e7ece6; }.admin-event-list li h3 { margin: 0; color: var(--forest); font-size: 1rem; }.admin-event-list li p { margin: .35rem 0 0; color: #59665b; font-size: .86rem; line-height: 1.5; }.admin-event-row-actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: end; gap: .45rem; }.admin-event-status { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; background: #fff2cf; color: #55400e; font-size: .7rem; font-weight: 800; text-transform: uppercase; }.admin-event-status--published { background: var(--mint); color: var(--forest); }.admin-event-edit-link, .admin-event-cancel-link { color: var(--green-mid); font-size: .82rem; font-weight: 800; text-decoration: none; text-underline-offset: .2em; }.admin-event-edit-link:hover, .admin-event-cancel-link:hover { color: var(--forest); text-decoration: underline; }.admin-event-empty { margin: 1.2rem 0 0; padding: 1rem; border: 1px dashed #b6c5b7; border-radius: .8rem; color: #536055; line-height: 1.55; }
+	.admin-event-form-panel > .admin-dashboard-kicker { margin-bottom: .4rem; }.admin-event-form-panel form { margin-top: 1.2rem; display: grid; gap: .45rem; }.admin-event-form-panel label { margin-top: .35rem; color: #26342a; font-size: .83rem; font-weight: 750; }.admin-event-form-panel label span { color: #667368; font-size: .72rem; font-weight: 500; }.admin-event-form-panel input, .admin-event-form-panel textarea { width: 100%; min-width: 0; padding: .7rem .75rem; border: 1px solid #cbd7cc; border-radius: .65rem; background: white; color: #17211a; font: inherit; font-size: .92rem; }.admin-event-form-panel input { min-height: 2.8rem; }.admin-event-form-panel textarea { resize: vertical; }.admin-event-form-panel input:focus-visible, .admin-event-form-panel textarea:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }.admin-event-dates { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }.admin-event-dates > div { min-width: 0; }.admin-event-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: .3rem; }.admin-event-submit { min-height: 3rem; margin-top: .5rem; justify-content: center; }
 	@media (max-width: 54rem) { .admin-events-grid { grid-template-columns: 1fr; } }
-	@media (max-width: 34rem) { .admin-events-shell { width: min(100% - 1.5rem, 78rem); padding-top: .75rem; }.admin-events-header { padding: .7rem; }.admin-events-logo { width: 5.4rem; }.admin-events-header > div { gap: .65rem; }.admin-events-back { font-size: .8rem; }.admin-signout { padding: .55rem .75rem; font-size: .8rem; }.admin-event-dates { grid-template-columns: 1fr; gap: .2rem; }.admin-event-list li { align-items: start; flex-direction: column; } }
+	@media (max-width: 34rem) { .admin-events-shell { width: min(100% - 1.5rem, 78rem); padding-top: .75rem; }.admin-events-header { padding: .7rem; }.admin-events-logo { width: 5.4rem; }.admin-events-header > div { gap: .65rem; }.admin-events-back { font-size: .8rem; }.admin-signout { padding: .55rem .75rem; font-size: .8rem; }.admin-event-dates { grid-template-columns: 1fr; gap: .2rem; }.admin-event-list li { align-items: start; flex-direction: column; }.admin-event-row-actions { flex-direction: row; align-items: center; } }
 </style>
