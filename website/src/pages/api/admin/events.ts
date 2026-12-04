@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		(intentValue !== null && typeof intentValue !== 'string')
 	) return noStore(redirect('/admin/events/?error=invalid', 303));
 	const intent = intentValue ?? 'draft';
-	if (intent !== 'draft' && intent !== 'publish' && intent !== 'delete' && intent !== 'unpublish') {
+	if (intent !== 'draft' && intent !== 'publish' && intent !== 'update' && intent !== 'delete' && intent !== 'unpublish') {
 		return noStore(redirect('/admin/events/?error=invalid', 303));
 	}
 
@@ -113,45 +113,58 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		end_datetime: endDate ?? null,
 		registration_url: registrationUrl || null,
 	};
+	if (intent === 'update' && (typeof eventIdValue !== 'string' || !eventIdValue)) {
+		return noStore(redirect('/admin/events/?error=not-editable', 303));
+	}
 
 	if (typeof eventIdValue === 'string' && eventIdValue) {
 		if (!isUuid(eventIdValue)) {
 			return noStore(redirect('/admin/events/?error=not-editable', 303));
 		}
 
-		const { data: existingDraft, error: draftLookupError } = await supabase
+		const { data: existingEvent, error: eventLookupError } = await supabase
 			.from('events')
-			.select('id')
+			.select('id, status, published_at')
 			.eq('id', eventIdValue)
-			.eq('status', 'draft')
+			.in('status', ['draft', 'published'])
 			.is('deleted_at', null)
 			.maybeSingle();
-		if (draftLookupError) {
-			console.error('Unable to verify event draft before update:', draftLookupError.code);
+		if (eventLookupError) {
+			console.error('Unable to verify event before update:', eventLookupError.code);
 			return noStore(redirect('/admin/events/?error=save', 303));
 		}
-		if (!existingDraft) return noStore(redirect('/admin/events/?error=not-editable', 303));
+		if (!existingEvent) return noStore(redirect('/admin/events/?error=not-editable', 303));
+		const isExistingPublished = existingEvent.status === 'published';
+		if ((isExistingPublished && intent !== 'update') || (!isExistingPublished && intent === 'update')) {
+			return noStore(redirect('/admin/events/?error=not-editable', 303));
+		}
+		const nextStatus = isExistingPublished || isPublishing ? 'published' : 'draft';
+		const nextPublishedAt = isExistingPublished
+			? existingEvent.published_at
+			: isPublishing ? new Date().toISOString() : null;
 
-		const { data: updatedDraft, error } = await supabase
+		const { data: updatedEvent, error } = await supabase
 			.from('events')
 			.update({
 				...eventValues,
-				status: isPublishing ? 'published' : 'draft',
-				published_at: isPublishing ? new Date().toISOString() : null,
+				status: nextStatus,
+				published_at: nextPublishedAt,
 			})
 			.eq('id', eventIdValue)
-			.eq('status', 'draft')
+			.eq('status', existingEvent.status)
 			.is('deleted_at', null)
 			.select('id')
 			.maybeSingle();
 		if (error?.code === '23505') return noStore(redirect('/admin/events/?error=duplicate', 303));
 		if (error) {
-			console.error('Unable to update administrator event draft:', error.code);
+			console.error('Unable to update administrator event:', error.code);
 			return noStore(redirect('/admin/events/?error=save', 303));
 		}
-		if (!updatedDraft) return noStore(redirect('/admin/events/?error=not-editable', 303));
+		if (!updatedEvent) return noStore(redirect('/admin/events/?error=not-editable', 303));
+		if (isExistingPublished) return noStore(redirect('/admin/events/?updated-published=1', 303));
 		return noStore(redirect(isPublishing ? '/admin/events/?published=1' : '/admin/events/?updated=1', 303));
 	}
+	if (intent === 'update') return noStore(redirect('/admin/events/?error=not-editable', 303));
 
 	const { error } = await supabase.from('events').insert({
 		...eventValues,
