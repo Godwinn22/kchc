@@ -177,3 +177,4 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 }
 
 .gallery-album-card__placeholder { position: absolute !important; inset: 0; background: radial-gradient(ellipse at 75% 20%, rgb(47 143 70 / 72%), transparent 42%), linear-gradient(135deg, #071e0a, #1e6b2e); }
+.gallery-album-card .gallery-album-description { display: -webkit-box; overflow: hidden; margin-top: .45rem; color: #e2ece3; font-weight: 450; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }

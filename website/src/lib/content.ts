@@ -33,6 +33,7 @@ function toAlbumRecord(row: AlbumRow, coverPath: string | null = null): AlbumRec
 		id: row.id,
 		slug: row.slug,
 		title: row.title,
+		description: row.description,
 		event_id: row.event_id,
 		cover_image: mediaUrl(coverPath),
 		created_at: row.created_at,

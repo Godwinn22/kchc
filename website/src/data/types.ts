@@ -13,6 +13,7 @@ export interface AlbumRecord {
 	id: string;
 	slug: string;
 	title: string;
+	description?: string | null;
 	event_id?: string | null;
 	cover_image?: string | null;
 	created_at: string;

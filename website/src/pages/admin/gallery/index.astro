@@ -1,0 +1,163 @@
+---
+import SeoHead from '../../../components/SeoHead.astro';
+import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import type { AlbumRow, EventRow } from '../../../lib/supabase/database.types';
+import '../../../styles/global.css';
+
+export const prerender = false;
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('Vary', 'Cookie');
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+if (claimsError) return new Response('Unable to verify administrator access right now.', { status: 503 });
+const userId = claimsData?.claims?.sub;
+if (!userId) return Astro.redirect('/admin/sign-in/', 302);
+
+const { data: profile, error: profileError } = await supabase
+	.from('profiles')
+	.select('role')
+	.eq('id', userId)
+	.maybeSingle();
+if (profileError) return new Response('Unable to verify administrator access right now.', { status: 503 });
+if ((profile as { role: string } | null)?.role !== 'admin') return new Response('Forbidden', { status: 403 });
+
+const [{ data: albumData, error: albumsError }, { data: eventData, error: eventsError }] = await Promise.all([
+	supabase.from('albums').select('*').is('deleted_at', null).order('created_at', { ascending: false }),
+	supabase.from('events').select('id, title, status').is('deleted_at', null).order('created_at', { ascending: false }),
+]);
+const albums = (albumData ?? []) as AlbumRow[];
+const events = (eventData ?? []) as Pick<EventRow, 'id' | 'title' | 'status'>[];
+const editId = Astro.url.searchParams.get('edit');
+const editing = editId ? albums.find((album) => album.id === editId) : undefined;
+const editingPublished = editing?.status === 'published';
+const invalidEditRequest = Boolean(editId && !editing);
+const created = Astro.url.searchParams.get('created') === '1';
+const updated = Astro.url.searchParams.get('updated') === '1';
+const updatedPublished = Astro.url.searchParams.get('updated-published') === '1';
+const published = Astro.url.searchParams.get('published') === '1';
+const unpublished = Astro.url.searchParams.get('unpublished') === '1';
+const deleted = Astro.url.searchParams.get('deleted') === '1';
+const errorCode = Astro.url.searchParams.get('error');
+const errorMessages: Record<string, string> = {
+	title: 'Enter an album title of 1 to 160 characters.',
+	description: 'Keep the description to 10,000 characters or fewer.',
+	event: 'Choose an active event or leave the event field blank.',
+	duplicate: 'An album with a similar title already exists. Change the title and try again.',
+	save: 'The album could not be saved. Please try again.',
+	'not-editable': 'That album is no longer available for editing. Refresh the page and try again.',
+	'not-found': 'That album is already deleted or could not be found.',
+	delete: 'The album could not be deleted. Please try again.',
+	unpublish: 'The album could not be unpublished. Please try again.',
+	invalid: 'Some form fields could not be read. Please review them and try again.',
+};
+const errorMessage = errorCode ? errorMessages[errorCode] : undefined;
+const eventTitles = new Map(events.map((event) => [event.id, event.title]));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="theme-color" content="#071E0A" />
+		<SeoHead title="Manage gallery | KCHC Admin" description="Create and manage KCHC gallery albums." path="/admin/gallery/" noindex />
+		<title>Manage gallery | KCHC Admin</title>
+	</head>
+	<body class="admin-gallery-page">
+		<main class="admin-gallery-shell">
+			<header class="admin-gallery-header">
+				<a class="admin-gallery-logo" href="/" aria-label="KCHC home"><img src="/brand/kchc_logo_transparent.png" alt="Kentrick Centre for Health Care Foundation — Life Comes First" width="551" height="453" /></a>
+				<div><a class="admin-gallery-back" href="/admin/">← Dashboard</a><form action="/api/admin/sign-out" method="post"><button class="admin-gallery-signout" type="submit">Sign out</button></form></div>
+			</header>
+			<section class="admin-gallery-intro" aria-labelledby="gallery-admin-title">
+				<p class="admin-gallery-kicker">KCHC content management</p>
+				<h1 id="gallery-admin-title">Manage gallery.</h1>
+				<p>Create album records and organise them around events. Image uploads can be added to albums in the next gallery step.</p>
+			</section>
+			{deleted && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Album deleted and removed from the public website.</p>}
+			{unpublished && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Album unpublished and saved as a private draft.</p>}
+			{published && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Album published and available on the public website.</p>}
+			{created && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Album draft saved.</p>}
+			{updated && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Album draft updated.</p>}
+			{updatedPublished && <p class="admin-gallery-notice admin-gallery-notice--success" role="status">Published album changes saved and are visible on the public website.</p>}
+			{errorMessage && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">{errorMessage}</p>}
+			{invalidEditRequest && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">That album is no longer available for editing.</p>}
+			{albumsError && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">Albums could not be loaded. Please refresh to try again.</p>}
+			{eventsError && <p class="admin-gallery-notice admin-gallery-notice--error" role="alert">The event list could not be loaded, so albums cannot be linked to events right now.</p>}
+			<div class="admin-gallery-grid">
+				<section class="admin-album-list" aria-labelledby="album-list-title">
+					<p class="admin-gallery-kicker">Your content</p>
+					<h2 id="album-list-title">Albums <span>({albums.length})</span></h2>
+					{albumsError ? null : albums.length ? <ul>{albums.map((album) => <li>
+						<div><h3>{album.title}</h3><p>{album.event_id ? eventTitles.get(album.event_id) ?? 'Linked event unavailable' : 'Not linked to an event'}</p></div>
+						<div class="admin-album-row-actions">
+							<span class={album.status === 'published' ? 'admin-album-status admin-album-status--published' : 'admin-album-status'}>{album.status === 'published' ? 'Published' : 'Draft'}</span>
+							<a class="admin-album-edit-link" href={`/admin/gallery/?edit=${album.id}#album-form`}>Edit {album.status === 'published' ? 'album' : 'draft'}</a>
+							{album.status === 'published' && <form action="/api/admin/albums" method="post" data-confirm-album-action="unpublish" data-album-title={album.title}><input type="hidden" name="album_id" value={album.id} /><input type="hidden" name="intent" value="unpublish" /><button class="admin-album-unpublish" type="submit">Unpublish</button></form>}
+							<form action="/api/admin/albums" method="post" data-confirm-album-action="delete" data-album-title={album.title}><input type="hidden" name="album_id" value={album.id} /><input type="hidden" name="intent" value="delete" /><button class="admin-album-delete" type="submit">Delete</button></form>
+						</div>
+					</li>)}</ul> : <p class="admin-album-empty">No albums yet. Create your first album using the form.</p>}
+				</section>
+				<section class="admin-album-form-panel" id="album-form" aria-labelledby="album-form-title">
+					<p class="admin-gallery-kicker">{editing ? editingPublished ? 'Edit published album' : 'Edit album draft' : 'New album'}</p>
+					<h2 id="album-form-title">{editing ? 'Album details.' : 'Create an album.'}</h2>
+					{editingPublished && <p class="admin-album-edit-warning">Saved changes will be visible on the public website immediately.</p>}
+					<form action="/api/admin/albums" method="post">
+						{editing && <input type="hidden" name="album_id" value={editing.id} />}
+						<label for="album-title">Album title <span aria-hidden="true">*</span></label>
+						<input id="album-title" name="title" type="text" maxlength="160" required autocomplete="off" value={editing?.title ?? ''} />
+						<label for="album-description">Description <span>Optional</span></label>
+						<textarea id="album-description" name="description" rows="4" maxlength="10000">{editing?.description ?? ''}</textarea>
+						<label for="album-event">Related event <span>Optional</span></label>
+						<select id="album-event" name="event_id">
+							<option value="">No event linked</option>
+							{events.map((event) => <option value={event.id} selected={editing?.event_id === event.id}>{event.title}{event.status === 'draft' ? ' (draft)' : ''}</option>)}
+						</select>
+						<div class="admin-album-form-actions">
+							{editingPublished
+								? <button class="admin-album-button admin-album-button--primary" type="submit" name="intent" value="update">Save changes <span aria-hidden="true">→</span></button>
+								: <><button class="admin-album-button admin-album-button--secondary" type="submit" name="intent" value="draft">{editing ? 'Save draft changes' : 'Save as draft'}</button><button class="admin-album-button admin-album-button--primary" type="submit" name="intent" value="publish">Publish album <span aria-hidden="true">→</span></button></>}
+							{editing && <a class="admin-album-cancel" href="/admin/gallery/">Cancel editing</a>}
+						</div>
+					</form>
+				</section>
+			</div>
+		</main>
+	</body>
+</html>
+
+<script>
+	document.querySelectorAll<HTMLFormElement>('[data-confirm-album-action]').forEach((form) => {
+		form.addEventListener('submit', (event) => {
+			const title = form.dataset.albumTitle || 'this album';
+			const action = form.dataset.confirmAlbumAction;
+			const message = action === 'unpublish'
+				? `Unpublish “${title}”? It will become a private draft and disappear from the public gallery.`
+				: `Delete “${title}”? It will be removed from the public gallery and album list.`;
+			if (!window.confirm(message)) event.preventDefault();
+		});
+	});
+</script>
+
+<style>
+	.admin-gallery-page { min-height: 100vh; background: var(--offwhite); color: #17211a; }
+	.admin-gallery-shell { width: min(100% - 2.5rem, 78rem); margin-inline: auto; padding-block: 1.5rem 4rem; }
+	.admin-gallery-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--forest); }
+	.admin-gallery-logo { display: block; width: 6.5rem; }.admin-gallery-logo img { width: 100%; height: auto; }
+	.admin-gallery-header > div { display: flex; align-items: center; gap: 1rem; }.admin-gallery-back { color: #e4eee5; font-size: .9rem; font-weight: 700; text-decoration: none; }.admin-gallery-back:hover { color: var(--marigold); }
+	.admin-gallery-signout { padding: .65rem 1rem; border: 1px solid rgb(255 255 255 / 48%); border-radius: 999px; background: transparent; color: white; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }.admin-gallery-signout:hover { border-color: var(--marigold); color: var(--marigold); }
+	.admin-gallery-intro { padding-block: clamp(2.5rem, 6vw, 4.5rem) 1.5rem; }.admin-gallery-kicker { margin: 0 0 .6rem; color: var(--green-mid); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	.admin-gallery-intro h1 { margin: 0; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: clamp(2.8rem, 6vw, 4.8rem); line-height: 1; letter-spacing: -.05em; }.admin-gallery-intro > p:last-child { max-width: 48rem; margin: 1rem 0 0; color: #46534a; font-size: 1.05rem; line-height: 1.65; }
+	.admin-gallery-notice { margin: 0 0 1rem; padding: .85rem 1rem; border-radius: .8rem; line-height: 1.5; }.admin-gallery-notice--success { border: 1px solid #b7d5bb; background: var(--mint); color: var(--forest); }.admin-gallery-notice--error { border: 1px solid #e9b7b1; background: #fff1ef; color: #54231d; }
+	.admin-gallery-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(19rem, .9fr); align-items: start; gap: 1.2rem; }.admin-album-list, .admin-album-form-panel { padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid #dce5dc; border-radius: 1.25rem; background: white; box-shadow: 0 .6rem 1.8rem rgb(7 30 10 / 5%); }
+	.admin-album-list h2, .admin-album-form-panel h2 { margin: 0; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: 2rem; letter-spacing: -.03em; }.admin-album-list h2 span { color: #718073; font-family: "DM Sans Variable", Arial, sans-serif; font-size: 1rem; }
+	.admin-album-list ul { margin: 1.1rem 0 0; padding: 0; list-style: none; }.admin-album-list li { padding: 1rem 0; display: flex; align-items: center; justify-content: space-between; gap: .8rem; border-top: 1px solid #e7ece6; }.admin-album-list li h3 { margin: 0; color: var(--forest); font-size: 1rem; }.admin-album-list li p { margin: .35rem 0 0; color: #59665b; font-size: .86rem; line-height: 1.5; }.admin-album-row-actions { display: flex; flex: 0 0 auto; flex-direction: column; align-items: end; gap: .45rem; }.admin-album-status { flex: 0 0 auto; padding: .35rem .65rem; border-radius: 999px; background: #fff2cf; color: #55400e; font-size: .7rem; font-weight: 800; text-transform: uppercase; }.admin-album-status--published { background: var(--mint); color: var(--forest); }
+	.admin-album-edit-link, .admin-album-cancel { color: var(--green-mid); font-size: .82rem; font-weight: 800; text-decoration: none; text-underline-offset: .2em; }.admin-album-edit-link:hover, .admin-album-cancel:hover { color: var(--forest); text-decoration: underline; }.admin-album-empty { margin: 1.2rem 0 0; padding: 1rem; border: 1px dashed #b6c5b7; border-radius: .8rem; color: #536055; line-height: 1.55; }
+	.admin-album-row-actions form { margin: 0; }.admin-album-delete, .admin-album-unpublish { padding: .35rem .65rem; border-radius: 999px; background: white; font: inherit; font-size: .75rem; font-weight: 750; cursor: pointer; }.admin-album-delete { border: 1px solid #e2b5b0; color: #8a3026; }.admin-album-delete:hover { border-color: #8a3026; background: #fff1ef; }.admin-album-unpublish { border: 1px solid #9cb99f; color: var(--forest); }.admin-album-unpublish:hover { border-color: var(--forest); background: var(--mint); }.admin-album-delete:focus-visible, .admin-album-unpublish:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }
+	.admin-album-form-panel form { margin-top: 1.2rem; display: grid; gap: .45rem; }.admin-album-form-panel label { margin-top: .35rem; color: #26342a; font-size: .83rem; font-weight: 750; }.admin-album-form-panel label span { color: #667368; font-size: .72rem; font-weight: 500; }.admin-album-form-panel input, .admin-album-form-panel textarea, .admin-album-form-panel select { width: 100%; min-width: 0; min-height: 2.8rem; padding: .7rem .75rem; border: 1px solid #cbd7cc; border-radius: .65rem; background: white; color: #17211a; font: inherit; font-size: .92rem; }.admin-album-form-panel textarea { resize: vertical; }.admin-album-form-panel input:focus-visible, .admin-album-form-panel textarea:focus-visible, .admin-album-form-panel select:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }.admin-album-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; margin-top: .3rem; }.admin-album-button { min-height: 3rem; margin-top: .5rem; padding: .7rem 1.15rem; border: 1px solid var(--forest); border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }.admin-album-button--primary { background: var(--forest); color: white; }.admin-album-button--primary:hover { background: var(--green-mid); }.admin-album-button--secondary { background: white; color: var(--forest); }.admin-album-button--secondary:hover { background: var(--mint); }.admin-album-edit-warning { margin: .75rem 0 0; padding: .7rem .8rem; border-radius: .7rem; background: var(--mint); color: var(--forest); font-size: .85rem; line-height: 1.5; }
+	.admin-album-button:focus-visible { outline: 3px solid var(--green-soft); outline-offset: 2px; }
+	@media (max-width: 54rem) { .admin-gallery-grid { grid-template-columns: 1fr; } }
+	@media (max-width: 34rem) { .admin-gallery-shell { width: min(100% - 1.5rem, 78rem); padding-top: .75rem; }.admin-gallery-header { padding: .7rem; }.admin-gallery-logo { width: 5.4rem; }.admin-gallery-header > div { gap: .65rem; }.admin-gallery-back { font-size: .8rem; }.admin-gallery-signout { padding: .55rem .75rem; font-size: .8rem; }.admin-album-list li { align-items: start; flex-direction: column; }.admin-album-row-actions { flex-direction: row; align-items: center; flex-wrap: wrap; } }
+</style>
