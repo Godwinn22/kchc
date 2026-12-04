@@ -34,6 +34,9 @@ const isActive = (href: string) => href === '/' ? currentPath === '/' : currentP
 	mobileNav?.addEventListener('toggle', () => {
 		document.body.style.overflow = mobileNav.open ? 'hidden' : '';
 	});
+	mobileNav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+		mobileNav.open = false;
+	}));
 	window.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && mobileNav?.open) mobileNav.open = false;
 	});

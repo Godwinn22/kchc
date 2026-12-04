@@ -1,5 +1,6 @@
 ---
 import SeoHead from '../../../components/SeoHead.astro';
+import AdminConfirmDialog from '../../../components/AdminConfirmDialog.astro';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 import type { EventRow } from '../../../lib/supabase/database.types';
 import '../../../styles/global.css';
@@ -100,7 +101,7 @@ const toLagosInputValue = (value: string | null) => value
 			<div class="admin-events-grid">
 				<section class="admin-event-list" aria-labelledby="event-list-title">
 					<div class="admin-events-section-heading"><div><p class="admin-dashboard-kicker">Your content</p><h2 id="event-list-title">Events <span>({events.length})</span></h2></div></div>
-					{eventsError ? null : events.length ? <ul>{events.map((event) => <li><div><h3>{event.title}</h3><p>{event.start_datetime ? formatDate(event.start_datetime) : 'Date to be confirmed'}{event.location ? ` · ${event.location}` : ''}</p></div><div class="admin-event-row-actions"><span class={event.status === 'published' ? 'admin-event-status admin-event-status--published' : 'admin-event-status'}>{event.status === 'published' ? 'Published' : 'Draft'}</span><a class="admin-event-edit-link" href={`/admin/events/?edit=${event.id}#event-form`}>{event.status === 'published' ? 'Edit event' : 'Edit draft'}</a>{event.status === 'published' && <form action="/api/admin/events" method="post" data-confirm-event-action="unpublish" data-event-title={event.title}><input type="hidden" name="event_id" value={event.id} /><input type="hidden" name="intent" value="unpublish" /><button class="admin-event-unpublish" type="submit">Unpublish</button></form>}<form action="/api/admin/events" method="post" data-confirm-event-action="delete" data-event-title={event.title}><input type="hidden" name="event_id" value={event.id} /><input type="hidden" name="intent" value="delete" /><button class="admin-event-delete" type="submit">Delete</button></form></div></li>)}</ul> : <p class="admin-event-empty">No event drafts or published events yet. Create your first draft using the form.</p>}
+					{eventsError ? null : events.length ? <ul>{events.map((event) => <li><div><h3>{event.title}</h3><p>{event.start_datetime ? formatDate(event.start_datetime) : 'Date to be confirmed'}{event.location ? ` · ${event.location}` : ''}</p></div><div class="admin-event-row-actions"><span class={event.status === 'published' ? 'admin-event-status admin-event-status--published' : 'admin-event-status'}>{event.status === 'published' ? 'Published' : 'Draft'}</span><a class="admin-event-edit-link" href={`/admin/events/?edit=${event.id}#event-form`}>{event.status === 'published' ? 'Edit event' : 'Edit draft'}</a>{event.status === 'published' && <form action="/api/admin/events" method="post" data-confirm-action="unpublish" data-confirm-title="Unpublish this event?" data-confirm-description={`"${event.title}" will become a private draft and disappear from the public website.`} data-confirm-label="Unpublish event"><input type="hidden" name="event_id" value={event.id} /><input type="hidden" name="intent" value="unpublish" /><button class="admin-event-unpublish" type="submit">Unpublish</button></form>}<form action="/api/admin/events" method="post" data-confirm-action="delete" data-confirm-title="Delete this event?" data-confirm-description={`"${event.title}" will be removed from the public website and event list.`} data-confirm-label="Delete event"><input type="hidden" name="event_id" value={event.id} /><input type="hidden" name="intent" value="delete" /><button class="admin-event-delete" type="submit">Delete</button></form></div></li>)}</ul> : <p class="admin-event-empty">No event drafts or published events yet. Create your first draft using the form.</p>}
 				</section>
 			<section class="admin-event-form-panel" id="event-form" aria-labelledby="create-event-title">
 				<p class="admin-dashboard-kicker">{editing ? editingPublished ? 'Edit published event' : 'Edit event draft' : 'New event'}</p>
@@ -124,24 +125,10 @@ const toLagosInputValue = (value: string | null) => value
 				</form>
 			</section>
 			</div>
+			<AdminConfirmDialog />
 		</main>
 	</body>
 </html>
-
-<script>
-	document.querySelectorAll<HTMLFormElement>('[data-confirm-event-action]').forEach((form) => {
-		form.addEventListener('submit', (event) => {
-			const title = form.dataset.eventTitle || 'this event';
-			const action = form.dataset.confirmEventAction;
-			const message = action === 'unpublish'
-				? `Unpublish “${title}”? It will become a private draft and disappear from the public website.`
-				: `Delete “${title}”? It will be removed from the public website and event list.`;
-			if (!window.confirm(message)) {
-				event.preventDefault();
-			}
-		});
-	});
-</script>
 
 <style>
 	.admin-events-page { min-height: 100vh; background: var(--offwhite); color: #17211a; }

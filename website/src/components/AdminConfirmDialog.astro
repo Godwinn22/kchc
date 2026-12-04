@@ -1,0 +1,50 @@
+<dialog class="admin-confirm-dialog" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-description">
+	<div class="admin-confirm-dialog__content">
+		<p class="admin-confirm-dialog__eyebrow">Please confirm</p>
+		<h2 id="admin-confirm-title">Confirm this change?</h2>
+		<p id="admin-confirm-description"></p>
+		<div class="admin-confirm-dialog__actions">
+			<button class="admin-confirm-dialog__cancel" type="button" data-confirm-cancel>Cancel</button>
+			<button class="admin-confirm-dialog__confirm" type="button" data-confirm-continue>Continue</button>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('.admin-confirm-dialog');
+	const title = dialog?.querySelector<HTMLElement>('#admin-confirm-title');
+	const description = dialog?.querySelector<HTMLElement>('#admin-confirm-description');
+	const continueButton = dialog?.querySelector<HTMLButtonElement>('[data-confirm-continue]');
+	let pendingForm: HTMLFormElement | null = null;
+
+	document.addEventListener('submit', (event) => {
+		const form = event.target;
+		if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-action')) return;
+		if (form.dataset.confirmed === 'true') {
+			delete form.dataset.confirmed;
+			return;
+		}
+		if (!dialog || !title || !description || !continueButton) return;
+
+		event.preventDefault();
+		pendingForm = form;
+		title.textContent = form.dataset.confirmTitle || 'Confirm this change?';
+		description.textContent = form.dataset.confirmDescription || 'Continue with this action?';
+		continueButton.textContent = form.dataset.confirmLabel || 'Continue';
+		dialog.showModal();
+	});
+
+	dialog?.querySelector('[data-confirm-cancel]')?.addEventListener('click', () => {
+		pendingForm = null;
+		dialog.close();
+	});
+	dialog?.addEventListener('close', () => { pendingForm = null; });
+	continueButton?.addEventListener('click', () => {
+		const form = pendingForm;
+		if (!form) return;
+		pendingForm = null;
+		form.dataset.confirmed = 'true';
+		dialog?.close();
+		form.requestSubmit();
+	});
+</script>
