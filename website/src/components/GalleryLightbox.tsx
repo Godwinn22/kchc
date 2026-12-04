@@ -44,13 +44,14 @@ export default function GalleryLightbox({ photos }: Props) {
 		<div className="photo-masonry">
 			{photos.map((photo, index) => <button className="photo-tile" type="button" onClick={(event) => { openerRef.current = event.currentTarget; setActiveIndex(index); }} key={photo.id} aria-label={`Open image ${index + 1}: ${photo.alt_text}`}>
 				<img src={photo.url} alt={photo.alt_text} loading="lazy" width="960" height="640" />
-				<span>View image <b aria-hidden="true">↗</b></span>
+				<span>{photo.caption || 'View image'} <b aria-hidden="true">↗</b></span>
 			</button>)}
 		</div>
 		{activeIndex !== null && <div className="lightbox" ref={dialogRef} role="dialog" aria-modal="true" aria-label={`Image ${activeIndex + 1} of ${photos.length}`}>
 			<button className="lightbox__backdrop" type="button" onClick={close} aria-label="Close image viewer" />
 			<div className="lightbox__content">
 				<img src={photos[activeIndex].url} alt={photos[activeIndex].alt_text} width="1200" height="800" />
+				{photos[activeIndex].caption && <p className="lightbox__caption">{photos[activeIndex].caption}</p>}
 				<div className="lightbox__controls"><button type="button" onClick={previous} aria-label="Previous image">←</button><span>{activeIndex + 1} / {photos.length}</span><button type="button" onClick={next} aria-label="Next image">→</button><button ref={closeButtonRef} type="button" onClick={close}>Close</button></div>
 			</div>
 		</div>}

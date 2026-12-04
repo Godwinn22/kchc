@@ -4,6 +4,7 @@ import { photos as samplePhotos } from '../data/photos';
 import type { AlbumRecord, EventRecord, PhotoRecord } from '../data/types';
 import { createSupabaseBrowserClient } from './supabase/client';
 import type { AlbumRow, EventRow, PhotoRow } from './supabase/database.types';
+import { parseMediaPath } from './media-path';
 
 const PUBLIC_MEDIA_BUCKET = 'kchc-public-media';
 
@@ -13,7 +14,9 @@ function hasSupabaseConfig(): boolean {
 
 function mediaUrl(path: string | null): string | null {
 	if (!path || !hasSupabaseConfig()) return path;
-	return createSupabaseBrowserClient().storage.from(PUBLIC_MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+	const media = parseMediaPath(path);
+	if (media.visibility === 'private') return null;
+	return createSupabaseBrowserClient().storage.from(PUBLIC_MEDIA_BUCKET).getPublicUrl(media.objectPath).data.publicUrl;
 }
 
 function toEventRecord(row: EventRow): EventRecord {
