@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://kchcnigeria.org/sitemap-index.xml
+Sitemap: https://kchcnigeria.org/sitemap-content.xml
