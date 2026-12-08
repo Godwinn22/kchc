@@ -32,7 +32,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 		(intentValue !== null && typeof intentValue !== 'string')
 	) return noStore(redirect('/admin/gallery/?error=invalid', 303));
 	const intent = intentValue ?? 'draft';
-	if (!['draft', 'publish', 'update', 'unpublish', 'delete', 'cover', 'photo-update', 'photo-delete'].includes(intent)) {
+	if (!['draft', 'publish', 'publish-list', 'update', 'unpublish', 'delete', 'cover', 'photo-update', 'photo-delete'].includes(intent)) {
 		return noStore(redirect('/admin/gallery/?error=invalid', 303));
 	}
 	const albumId = typeof albumIdValue === 'string' ? albumIdValue : '';
@@ -168,6 +168,49 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
 			return noStore(redirect('/admin/gallery/?error=not-found', 303));
 		}
 		return noStore(redirect(isDeleting ? '/admin/gallery/?deleted=1' : '/admin/gallery/?unpublished=1', 303));
+	}
+
+	if (intent === 'publish-list') {
+		const { data: album, error: albumError } = await supabase
+			.from('albums')
+			.select('id, status')
+			.eq('id', albumId)
+			.is('deleted_at', null)
+			.maybeSingle();
+		if (albumError) {
+			console.error('Unable to verify album before publishing:', albumError.code);
+			return noStore(redirect('/admin/gallery/?error=save', 303));
+		}
+		if (!album || album.status !== 'draft') return noStore(redirect('/admin/gallery/?error=not-editable', 303));
+
+		const { data: photos, error: photosError } = await supabase
+			.from('photos')
+			.select('id')
+			.eq('album_id', albumId)
+			.is('deleted_at', null)
+			.limit(1);
+		if (photosError) {
+			console.error('Unable to verify album photos before publishing:', photosError.code);
+			return noStore(redirect('/admin/gallery/?error=save', 303));
+		}
+		if (!photos?.length) return noStore(redirect('/admin/gallery/?error=photos', 303));
+
+		const media = await moveAlbumMedia(supabase, albumId, 'public');
+		if (!media.ok) return noStore(redirect('/admin/gallery/?error=media', 303));
+		const { data: publishedAlbum, error } = await supabase
+			.from('albums')
+			.update({ status: 'published', published_at: new Date().toISOString() })
+			.eq('id', albumId)
+			.eq('status', 'draft')
+			.is('deleted_at', null)
+			.select('id')
+			.maybeSingle();
+		if (error || !publishedAlbum) {
+			console.error('Unable to publish administrator album:', error?.code ?? 'album changed');
+			await restoreMediaMoves(supabase, media.changes);
+			return noStore(redirect('/admin/gallery/?error=publish', 303));
+		}
+		return noStore(redirect('/admin/gallery/?published=1', 303));
 	}
 
 	const titleValue = form.get('title');
