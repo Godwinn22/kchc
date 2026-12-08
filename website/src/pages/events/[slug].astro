@@ -14,7 +14,7 @@ if (!event) return Astro.redirect('/events/');
 const isUpcoming = Boolean(event.start_datetime && new Date(event.start_datetime) > new Date());
 const album = await getAlbumForEvent(event.id);
 const formattedDate = event.start_datetime ? new Intl.DateTimeFormat('en-NG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' }).format(new Date(event.start_datetime)) : undefined;
-const eventJsonLd = event.start_datetime ? { '@context': 'https://schema.org', '@type': 'Event', name: event.title, startDate: event.start_datetime, location: event.location ? { '@type': 'Place', name: event.location } : undefined, description: event.description, url: `https://kchcnigeria.org/events/${event.slug}/` } : undefined;
+const eventJsonLd = event.start_datetime ? { '@context': 'https://schema.org', '@type': 'Event', name: event.title, startDate: event.start_datetime, image: event.cover_image ? [event.cover_image] : undefined, location: event.location ? { '@type': 'Place', name: event.location } : undefined, description: event.description, url: `https://kchcnigeria.org/events/${event.slug}/` } : undefined;
 ---
 
 <!doctype html>
@@ -28,7 +28,7 @@ const eventJsonLd = event.start_datetime ? { '@context': 'https://schema.org', '
 	<body>
 		<SiteHeader />
 		<main id="main-content" class="page-shell">
-			<section class="event-detail-hero" aria-labelledby="event-title"><div class="event-detail-hero__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><a class="back-link" href="/events/">← All events</a>{event.preview_only && <span class="sample-label">Sample content</span>}<h1 id="event-title" class="display">{event.title}</h1><p>{event.description}</p>{isUpcoming && event.start_datetime && <EventCountdown client:load dateTime={event.start_datetime} />}</div></section>
+			<section class="event-detail-hero" aria-labelledby="event-title"><div class:list={['event-detail-hero__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]', event.cover_image && 'event-detail-hero__inner--with-cover']}><div class="event-detail-hero__copy"><a class="back-link" href="/events/">← All events</a>{event.preview_only && <span class="sample-label">Sample content</span>}<h1 id="event-title" class="display">{event.title}</h1><p>{event.description}</p>{isUpcoming && event.start_datetime && <EventCountdown client:load dateTime={event.start_datetime} />}</div>{event.cover_image && <figure class="event-detail-hero__cover"><img src={event.cover_image} alt={`Cover image for ${event.title}`} width="1200" height="800" fetchpriority="high" /></figure>}</div></section>
 			<section class="section event-detail-section"><div class="section__inner event-detail-grid mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><article><p class="section-kicker">Event details</p><h2 class="display">Join the conversation.</h2>{event.preview_only && <p class="event-detail-copy">This page demonstrates the future event-detail format. Confirmed KCHC event information, descriptions and imagery will replace this sample before publication.</p>}</article><aside class="event-details-card"><h2>At a glance</h2>{formattedDate && <div><strong>Date and time</strong><p>{formattedDate}</p></div>}{event.location && <div><strong>Location</strong><p>{event.location}</p></div>}{album && <a class="text-link" href={`/gallery/${album.slug}/`}>View event album <span aria-hidden="true">↗</span></a>}</aside></div></section>
 		</main>
 		<SiteFooter />

@@ -1,8 +1,10 @@
 ---
 import SeoHead from '../../../components/SeoHead.astro';
 import AdminConfirmDialog from '../../../components/AdminConfirmDialog.astro';
+import EventCoverManager from '../../../components/EventCoverManager';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 import type { EventRow } from '../../../lib/supabase/database.types';
+import { parseMediaPath } from '../../../lib/media-path';
 import '../../../styles/global.css';
 
 export const prerender = false;
@@ -40,6 +42,15 @@ const editId = Astro.url.searchParams.get('edit');
 const editing = editId ? events.find((event) => event.id === editId) : undefined;
 const editingPublished = editing?.status === 'published';
 const invalidEditRequest = Boolean(editId && !editing);
+const eventCoverLocation = editing?.cover_image_path ? parseMediaPath(editing.cover_image_path) : null;
+const eventCoverUrl = eventCoverLocation
+	? eventCoverLocation.visibility === 'public'
+		? supabase.storage.from('kchc-public-media').getPublicUrl(eventCoverLocation.objectPath).data.publicUrl
+		: (await supabase.storage.from('kchc-private-media').createSignedUrl(eventCoverLocation.objectPath, 3600)).data?.signedUrl ?? null
+	: null;
+const coverRemoved = Astro.url.searchParams.get('cover-removed') === '1';
+const coverCleanupFailed = Astro.url.searchParams.get('cover-cleanup') === 'failed';
+const coverUploadFailed = Astro.url.searchParams.get('cover-upload') === 'failed';
 const errorCode = Astro.url.searchParams.get('error');
 const errorMessages: Record<string, string> = {
 	title: 'Enter an event title of 1 to 160 characters.',
@@ -50,6 +61,8 @@ const errorMessages: Record<string, string> = {
 	invalid: 'Some form fields could not be read. Please review them and try again.',
 	delete: 'The event could not be deleted. Please try again.',
 	unpublish: 'The event could not be unpublished. Please try again.',
+	media: 'The event image could not be moved safely, so the event status was left unchanged.',
+	'cover-remove': 'The event cover could not be removed. Please try again.',
 	'not-found': 'That event is already deleted or could not be found.',
 };
 const errorMessage = errorCode && errorMessages[errorCode]
@@ -95,6 +108,9 @@ const toLagosInputValue = (value: string | null) => value
 			{created && <p class="admin-event-notice admin-event-notice--success" role="status">Event draft saved. It is not visible on the public website.</p>}
 			{updated && <p class="admin-event-notice admin-event-notice--success" role="status">Event draft updated. It is still private and has not been published.</p>}
 			{updatedPublished && <p class="admin-event-notice admin-event-notice--success" role="status">Published event changes saved and are visible on the public website.</p>}
+			{coverRemoved && <p class="admin-event-notice admin-event-notice--success" role="status">Event cover image removed.</p>}
+			{coverCleanupFailed && <p class="admin-event-notice admin-event-notice--error" role="alert">The cover was removed from the event, but its stored image file could not be cleaned up. Contact your site administrator.</p>}
+			{coverUploadFailed && <p class="admin-event-notice admin-event-notice--error" role="alert">The event was saved, but its cover image could not be uploaded. You can retry in the cover image section below.</p>}
 			{errorMessage && <p class="admin-event-notice admin-event-notice--error" role="alert">{errorMessage}</p>}
 			{invalidEditRequest && <p class="admin-event-notice admin-event-notice--error" role="alert">That event is no longer available for editing.</p>}
 			{eventsError && <p class="admin-event-notice admin-event-notice--error" role="alert">Events could not be loaded. Please refresh to try again.</p>}
@@ -107,7 +123,7 @@ const toLagosInputValue = (value: string | null) => value
 				<p class="admin-dashboard-kicker">{editing ? editingPublished ? 'Edit published event' : 'Edit event draft' : 'New event'}</p>
 				<h2 id="create-event-title">{editing ? editingPublished ? 'Update this event.' : 'Update this draft.' : 'Create an event.'}</h2>
 				{editingPublished && <p class="admin-event-edit-warning">Your saved changes will be visible on the public website immediately.</p>}
-				<form action="/api/admin/events" method="post">
+				<form action="/api/admin/events" method="post" data-event-create={!editing ? 'true' : undefined}>
 					{editing && <input type="hidden" name="event_id" value={editing.id} />}
 					<label for="title">Event title <span aria-hidden="true">*</span></label>
 					<input id="title" name="title" type="text" maxlength="160" required autocomplete="off" value={editing?.title ?? ''} />
@@ -121,14 +137,104 @@ const toLagosInputValue = (value: string | null) => value
 					</div>
 					<label for="registration_url">Registration link <span>Optional</span></label>
 					<input id="registration_url" name="registration_url" type="url" maxlength="2048" inputmode="url" placeholder="https://" value={editing?.registration_url ?? ''} />
+					{!editing && <div class="admin-event-create-cover-field">
+						<label for="event-cover-file">Cover image <span>Optional · add now or after saving</span></label>
+						<input id="event-cover-file" type="file" accept="image/jpeg,image/png,image/webp" />
+						<p id="event-cover-selection" class="admin-create-photo-count">A selected image will be compressed and uploaded with the event. Draft covers remain private.</p>
+						<p class="admin-photo-progress" data-event-create-status role="status" aria-live="polite" hidden></p>
+						<p class="admin-photo-error" data-event-create-error role="alert" hidden></p>
+					</div>}
 					<div class="admin-event-form-actions">{editingPublished ? <button class="button button--dark admin-event-submit" type="submit" name="intent" value="update">Save changes <span aria-hidden="true">→</span></button> : <><button class="button button--outline admin-event-submit admin-event-submit--draft" type="submit" name="intent" value="draft">{editing ? 'Save draft changes' : 'Save as draft'}</button><button class="button button--dark admin-event-submit" type="submit" name="intent" value="publish">Publish event <span aria-hidden="true">→</span></button></>}{editing && <a class="admin-event-cancel-link" href="/admin/events/">Cancel editing</a>}</div>
 				</form>
+				{editing && <EventCoverManager client:load eventId={editing.id} title={editing.title} status={editing.status} coverUrl={eventCoverUrl} />}
 			</section>
 			</div>
 			<AdminConfirmDialog />
 		</main>
 	</body>
 </html>
+
+<script>
+	import { compressImage } from '../../../lib/media/compress-image';
+
+	const createForm = document.querySelector<HTMLFormElement>('form[data-event-create]');
+	const coverInput = document.querySelector<HTMLInputElement>('#event-cover-file');
+	const selectionLabel = document.querySelector<HTMLElement>('#event-cover-selection');
+	const statusMessage = document.querySelector<HTMLElement>('[data-event-create-status]');
+	const errorMessage = document.querySelector<HTMLElement>('[data-event-create-error]');
+
+	coverInput?.addEventListener('change', () => {
+		if (!selectionLabel) return;
+		selectionLabel.textContent = coverInput.files?.[0]
+			? `${coverInput.files[0].name} selected. It will be compressed and uploaded with the event.`
+			: 'A selected image will be compressed and uploaded with the event. Draft covers remain private.';
+	});
+
+	createForm?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!createForm || !statusMessage || !errorMessage) return;
+		const selectedImage = coverInput?.files?.[0];
+		if (selectedImage && selectedImage.size > 25 * 1024 * 1024) {
+			errorMessage.textContent = 'The original image must be 25 MB or smaller.';
+			errorMessage.hidden = false;
+			return;
+		}
+		if (selectedImage && !['image/jpeg', 'image/png', 'image/webp'].includes(selectedImage.type)) {
+			errorMessage.textContent = 'Choose a JPG, PNG, or WebP cover image.';
+			errorMessage.hidden = false;
+			return;
+		}
+
+		const submitEvent = event as SubmitEvent;
+		const submitter = submitEvent.submitter instanceof HTMLButtonElement ? submitEvent.submitter : null;
+		const intent = submitter?.value === 'publish' ? 'publish' : 'draft';
+		const buttons = [...createForm.querySelectorAll<HTMLButtonElement>('button[type="submit"]')];
+		buttons.forEach((button) => { button.disabled = true; });
+		errorMessage.hidden = true;
+		statusMessage.hidden = false;
+		statusMessage.textContent = 'Saving event…';
+		try {
+			const formData = new FormData(createForm);
+			formData.set('intent', intent);
+			const response = await fetch('/api/admin/events', { method: 'POST', body: formData });
+			const destination = new URL(response.url);
+			const eventId = destination.searchParams.get('edit');
+			if (!response.ok || !eventId) {
+				const code = destination.searchParams.get('error');
+				const messages: Record<string, string> = {
+					duplicate: 'An event with a similar title already exists. Adjust the title and try again.',
+					date: 'Check the start and end dates and try again.',
+					url: 'Enter a complete registration link beginning with https:// or http://.',
+					title: 'Enter an event title of 1 to 160 characters.',
+				};
+				throw new Error(messages[code ?? ''] ?? 'The event could not be saved. Please review the fields and try again.');
+			}
+
+			if (selectedImage) {
+				try {
+					statusMessage.textContent = 'Preparing event cover…';
+					const compressed = await compressImage(selectedImage);
+					const coverForm = new FormData();
+					coverForm.set('event_id', eventId);
+					coverForm.set('intent', 'upload');
+					coverForm.set('file', compressed);
+					statusMessage.textContent = 'Uploading event cover…';
+					const coverResponse = await fetch('/api/admin/events/cover', { method: 'POST', body: coverForm });
+					const result = await coverResponse.json() as { error?: string };
+					if (!coverResponse.ok) throw new Error(result.error ?? 'Cover upload failed.');
+				} catch {
+					destination.searchParams.set('cover-upload', 'failed');
+				}
+			}
+			window.location.assign(destination.toString());
+		} catch (reason) {
+			errorMessage.textContent = reason instanceof Error ? reason.message : 'The event could not be saved. Please try again.';
+			errorMessage.hidden = false;
+			statusMessage.hidden = true;
+			buttons.forEach((button) => { button.disabled = false; });
+		}
+	});
+</script>
 
 <style>
 	.admin-events-page { min-height: 100vh; background: var(--offwhite); color: #17211a; }

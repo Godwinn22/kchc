@@ -49,6 +49,7 @@ export default function UpcomingEvents({ events }: Props) {
 							<span>{day}</span><small>{month}</small>
 						</div>
 						<div className="event-card__body">
+							{event.cover_image && <img className="event-card__cover" src={event.cover_image} alt={`Cover image for ${event.title}`} width="960" height="640" loading="lazy" />}
 							{event.preview_only && <span className="sample-label">Sample content</span>}
 							<h3>{event.title}</h3>
 							{event.location && <p className="event-card__location">{event.location}</p>}
