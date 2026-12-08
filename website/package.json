@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "preview:worker": "astro preview --host 127.0.0.1",
+    "deploy": "astro build && wrangler deploy",
     "astro": "astro",
     "typecheck": "astro check"
   },
@@ -32,14 +33,16 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/vite-plugin": "^1.72.1",
     "typescript": "^6.0.3",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.1"
   },
   "overrides": {
     "ws": "^8.23.1"
   },
   "allowScripts": {
-    "workerd@1.20261123.1": true,
-    "workerd@1.20261129.1": true
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261203.1": true
   }
 }
