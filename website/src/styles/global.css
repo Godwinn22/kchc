@@ -114,6 +114,27 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .event-countdown { display: block; margin-top: .7rem; color: var(--green-mid); font-weight: 750; font-variant-numeric: tabular-nums; }
 .sample-label { display: inline-flex; padding: .3rem .55rem; border-radius: 999px; background: #fff2cf; color: #55400e; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .section-empty { padding: 1.5rem; border: 1px dashed #aebcaf; border-radius: 1rem; color: #46534a; }
+.public-empty-state { margin-top: 1.5rem; padding: clamp(1.2rem, 3vw, 2rem); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem; border: 1px solid #dfe7de; border-radius: 1.35rem; background: linear-gradient(125deg, #fff, #f1f7f0); box-shadow: 0 .8rem 2rem rgb(7 30 10 / 5%); }
+.public-empty-state__icon { width: 3.6rem; height: 3.6rem; display: grid; place-items: center; border: 1px solid rgb(30 107 46 / 12%); border-radius: 1.1rem; background: var(--mint); color: var(--green-mid); }
+.public-empty-state__icon svg { width: 2rem; height: 2rem; }
+.public-empty-state__eyebrow { margin: 0 0 .4rem; color: var(--green-mid); font-size: .7rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+.public-empty-state__content h3 { margin: 0; color: var(--forest); font-family: "Fraunces Variable", Georgia, serif; font-size: clamp(1.3rem, 3vw, 1.8rem); line-height: 1.18; }
+.public-empty-state__description { max-width: 42rem; margin: .55rem 0 0; color: #4b594d; line-height: 1.65; }
+.public-empty-state__action { width: fit-content; margin-top: .9rem; display: inline-flex; align-items: center; gap: .5rem; color: var(--green-mid); font-size: .9rem; font-weight: 800; text-decoration: none; }
+.public-empty-state__action span { transition: transform .2s ease; }
+.public-empty-state__action:hover span { transform: translate(3px, -2px); }
+.public-empty-state__action:hover { color: var(--forest); }
+.public-empty-state__action:focus-visible { outline: 3px solid var(--marigold); outline-offset: 4px; border-radius: .2rem; }
+.public-empty-state--dark { border-color: rgb(255 255 255 / 16%); background: linear-gradient(125deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 3%)); box-shadow: none; }
+.public-empty-state--dark .public-empty-state__icon { border-color: rgb(255 255 255 / 14%); background: rgb(232 243 233 / 10%); color: #b3dcb9; }
+.public-empty-state--dark .public-empty-state__eyebrow { color: #b3dcb9; }
+.public-empty-state--dark .public-empty-state__content h3 { color: white; }
+.public-empty-state--dark .public-empty-state__description { color: #d0ded2; }
+.public-empty-state--dark .public-empty-state__action { color: #b3dcb9; }
+.public-empty-state--dark .public-empty-state__action:hover { color: var(--marigold); }
+.public-empty-state--compact { padding: 1.25rem; }
+.public-empty-state--compact .public-empty-state__icon { width: 3rem; height: 3rem; }
+.public-empty-state--compact .public-empty-state__content h3 { font-size: 1.35rem; }
 .gallery-section { background: #050c06; color: white; }
 .gallery-section h2 { color: white; }.gallery-section .section-kicker { color: #b3dcb9; }.gallery-section .text-link { color: #b3dcb9; }
 .album-grid { margin-top: 2.5rem; display: grid; grid-template-columns: 1.2fr .8fr; gap: 1rem; }

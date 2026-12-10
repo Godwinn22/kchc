@@ -3,6 +3,7 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SeoHead from '../../components/SeoHead.astro';
 import GalleryLightbox from '../../components/GalleryLightbox';
+import PublicEmptyState from '../../components/PublicEmptyState.astro';
 import { getAlbumBySlug, getPhotosForAlbum } from '../../lib/content';
 import '../../styles/global.css';
 
@@ -20,7 +21,7 @@ const photos = await getPhotosForAlbum(album.id);
 		<SiteHeader />
 		<main id="main-content" class="page-shell">
 			<section class="album-hero" aria-labelledby="album-title"><div class:list={['album-hero__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]', album.cover_image && 'album-hero__inner--with-cover']}><div class="album-hero__copy"><a class="back-link" href="/gallery/">← All albums</a>{album.preview_only && <span class="sample-label">Sample layout</span>}<h1 id="album-title" class="display">{album.title}</h1>{album.description && <p>{album.description}</p>}{album.preview_only && <p>Placeholder artwork for layout review. It does not depict KCHC activities or community members.</p>}</div>{album.cover_image && <figure class="album-hero__cover"><img src={album.cover_image} alt={`Cover image for ${album.title}`} width="1200" height="800" fetchpriority="high" /></figure>}</div></section>
-			<section class="section album-page"><div class="section__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><p class="section-kicker">Album images</p><h2 class="display">View the collection</h2>{photos.length > 0 ? <GalleryLightbox client:visible photos={photos} /> : <p class="section-empty">Images will be added to this album.</p>}</div></section>
+			<section class="section album-page"><div class="section__inner mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-[35px]"><p class="section-kicker">Album images</p><h2 class="display">View the collection</h2>{photos.length > 0 ? <GalleryLightbox client:visible photos={photos} /> : <PublicEmptyState icon="photos" eyebrow="Album images" title="No public photos are available yet" description="This collection does not have any photos available to view right now. Browse the gallery for other albums." href="/gallery/" action="Back to all albums" />}</div></section>
 		</main>
 		<SiteFooter />
 	</body>

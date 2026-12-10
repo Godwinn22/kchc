@@ -34,7 +34,19 @@ export default function UpcomingEvents({ events }: Props) {
 	const nearestEvent = datedEvents[0];
 
 	if (datedEvents.length === 0) {
-		return <p className="section-empty">New events will be shared here.</p>;
+		return (
+			<aside className="public-empty-state public-empty-state--compact" aria-label="No upcoming events">
+				<span className="public-empty-state__icon" aria-hidden="true">
+					<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="11" width="34" height="30" rx="6" stroke="currentColor" strokeWidth="2.5" /><path d="M15 7v8M33 7v8M8 20h32M16 27h5M27 27h5M16 34h5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+				</span>
+				<div className="public-empty-state__content">
+					<p className="public-empty-state__eyebrow">Stay connected</p>
+					<h3>No upcoming events announced</h3>
+					<p className="public-empty-state__description">There are no future public dates listed right now. Browse the event archive for past gatherings, and check back for confirmed announcements.</p>
+					<a className="public-empty-state__action" href="/events/#event-archive">Explore the event archive <span aria-hidden="true">↗</span></a>
+				</div>
+			</aside>
+		);
 	}
 
 	return (

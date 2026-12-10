@@ -1,0 +1,25 @@
+---
+interface Props {
+	icon: 'calendar' | 'albums' | 'photos';
+	eyebrow: string;
+	title: string;
+	description: string;
+	href: string;
+	action: string;
+	tone?: 'light' | 'dark';
+}
+
+const { icon, eyebrow, title, description, href, action, tone = 'light' } = Astro.props;
+---
+
+<aside class:list={['public-empty-state', tone === 'dark' && 'public-empty-state--dark']} aria-label={title}>
+	<span class="public-empty-state__icon" aria-hidden="true">
+		{icon === 'calendar' ? <svg viewBox="0 0 48 48" fill="none"><rect x="7" y="11" width="34" height="30" rx="6" stroke="currentColor" stroke-width="2.5" /><path d="M15 7v8M33 7v8M8 20h32M16 27h5M27 27h5M16 34h5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg> : <svg viewBox="0 0 48 48" fill="none"><rect x="6" y="8" width="36" height="32" rx="6" stroke="currentColor" stroke-width="2.5" /><circle cx="17" cy="19" r="3" stroke="currentColor" stroke-width="2.5" /><path d="m8 35 10-10 7 7 6-6 9 9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+	</span>
+	<div class="public-empty-state__content">
+		<p class="public-empty-state__eyebrow">{eyebrow}</p>
+		<h3>{title}</h3>
+		<p class="public-empty-state__description">{description}</p>
+		<a class="public-empty-state__action" href={href}>{action}<span aria-hidden="true">↗</span></a>
+	</div>
+</aside>
