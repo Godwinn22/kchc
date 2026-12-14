@@ -1,10 +1,21 @@
 {
 	"name": "kchc-website",
 	"main": "@astrojs/cloudflare/entrypoints/server",
+	"workers_dev": true,
 	"compatibility_date": "2026-12-01",
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
+	],
+	"routes": [
+		{
+			"pattern": "kchcnigeria.org/*",
+			"zone_name": "kchcnigeria.org"
+		},
+		{
+			"pattern": "www.kchcnigeria.org/*",
+			"zone_name": "kchcnigeria.org"
+		}
 	],
 	"assets": {
 		"binding": "ASSETS",
